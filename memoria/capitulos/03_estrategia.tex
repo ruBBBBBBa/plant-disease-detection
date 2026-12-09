@@ -31,13 +31,14 @@
 \end{tikzpicture}
 \caption{Diagrama de flujo de la solución final. En ámbar, la parte que decide cuándo no responder.}\label{fig:flujo}
 \end{figure}
-\pendiente{Recorrer el diagrama con la hoja de ejemplo de la \cref{fig:paso-a-paso}: valores reales (área 0,463; 6 manchas; 14,8\,\% de área en manchas; el umbral de verde perdería el 7,9\,\% de la hoja).}
+\pendiente{Recorrer el diagrama con la hoja de ejemplo de la \cref{fig:paso-a-paso}: valores reales (área 0,445; 5 manchas; 14,6\,\% de la hoja en regiones candidatas; el umbral de verde perdería el 8,5\,\% de la hoja; fuente: \nolinkurl{reports/memoria/paso_a_paso.json}). El diagrama tiene que mostrar B (50 características de color y manchas).}
 \begin{figure}[H]\centering
-  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p1_original}\caption{Original}\end{subfigure}\hfill
-  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p2_kmeans}\caption{Clústeres}\end{subfigure}\hfill
-  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p3_kmeans_overlay}\caption{Máscara}\end{subfigure}\hfill
-  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p3_hsv_lost}\caption{Umbral verde}\end{subfigure}\hfill
-  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p4_spots}\caption{Candidatas}\end{subfigure}
+  % fuente: reports/memoria/paso_a_paso.json (imagen pv_aade1d35db21, train)
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_original}\caption{Original}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_clusters}\caption{Clústeres}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_mascara}\caption{Máscara}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_umbral_verde}\caption{Umbral verde}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_manchas}\caption{Candidatas}\end{subfigure}
   \caption{Una hoja con tizón tardío a lo largo del pipeline.}\label{fig:paso-a-paso}
 \end{figure}
 
@@ -52,13 +53,18 @@
 \pendiente{Apertura y cierre 3$\times$3, mayor componente conexa, relleno de huecos con \texttt{floodFill}. Matiz: el relleno solo recupera lesiones interiores.}
 
 \section{Características}\label{sec:caracteristicas}
-\pendiente{Introducción: 77 columnas, todas dentro de la máscara; diccionario completo en el \cref{anx:caracteristicas}. No se supone que verde = sano.}
+\pendiente{Introducción: 76 características más el indicador \texttt{mask\_empty} (\nolinkurl{reports/memoria/caracteristicas.json}), todas dentro de la máscara; B usa 50 (color y manchas), A 72 (con textura); las 3 de calidad solo alimentan la regla de «no concluyente». Diccionario completo en el \cref{anx:caracteristicas}. No se supone que verde = sano.}
 \subsection{Color}
 \pendiente{HSV y Lab, media circular de H (escala 0--179 de OpenCV), histogramas, fracciones de amarillo/marrón/oscuro con sus umbrales.}
 \subsection{Textura}
 \pendiente{GLCM (32 niveles, $d=1$, fondo eliminado) y LBP uniforme ($P=16$, $R=2$, máscara erosionada). Relación con la textura y los descriptores binarios del Tema 6.}
 \subsection{Manchas}
-\pendiente{Regiones candidatas: unión de tonos anómalos, apertura 3$\times$3, área mínima 10 px. Descriptores de región: número, área, solidez, excentricidad, circularidad. No son «dónde mira» el clasificador.}
+\pendiente{Regiones candidatas: unión de tonos anómalos, apertura 3$\times$3, área mínima 10 px. Descriptores de región: número, área, solidez, excentricidad, circularidad. No son «dónde mira» el clasificador. Mediana de la fracción de hoja en regiones (train): tizón tardío 0,211 \ldots{} araña roja 0,001, sanas 0,001 (\nolinkurl{reports/memoria/manchas.json}).}
+% fuente: reports/memoria/manchas.json (casos centrales por enfermedad)
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth]{manchas_ejemplos}
+  \caption{Regiones candidatas (magenta) en el caso típico de seis enfermedades de train, de más a menos área en regiones: tizón tardío, tizón temprano, septoriosis, moho foliar, TYLCV y araña roja.}\label{fig:manchas}
+\end{figure}
 \subsection{Calidad y nitidez}
 \pendiente{Tres medidas de calidad (solo para la regla de no concluyente) y varianza del laplaciano como diagnóstico.}
 

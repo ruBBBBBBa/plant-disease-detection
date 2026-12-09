@@ -1,0 +1,237 @@
+{
+  "generado_con": "python scripts/make_memoria_figures.py",
+  "dom_plantdoc.jpg": {
+    "origen": "data/raw/plantdoc/train/Tomato leaf/2013-08-20-04.jpg",
+    "etiqueta": "healthy",
+    "seleccion": "una al azar (semilla 42); recorte cuadrado central"
+  },
+  "dom_propia.jpg": {
+    "origen": "data/raw/own/c06_blanco.jpg",
+    "etiqueta": "healthy",
+    "seleccion": "una al azar (semilla 42); recorte cuadrado central"
+  },
+  "dom_pv_enferma.jpg": {
+    "origen": "data/raw/plantvillage/raw/color/Tomato___Spider_mites Two-spotted_spider_mite/bca81576-c729-4649-bfe0-1b37d8bd314f___Com.G_SpM_FL 8655.JPG",
+    "etiqueta": "spider_mites",
+    "seleccion": "una al azar (semilla 42); recorte cuadrado central"
+  },
+  "dom_pv_sana.jpg": {
+    "origen": "data/raw/plantvillage/raw/color/Tomato___healthy/b6690f04-b49a-43eb-8804-67eeffae7950___RS_HL 0518.JPG",
+    "etiqueta": "healthy",
+    "seleccion": "una al azar (semilla 42); recorte cuadrado central"
+  },
+  "dom_taiwan.jpg": {
+    "origen": "data/raw/taiwan/Preprocessed data/Train/Late blight/Lb6.JPG",
+    "etiqueta": "late_blight",
+    "seleccion": "una al azar (semilla 42); recorte cuadrado central"
+  },
+  "dominio_plantdoc.png": {
+    "origen": "experiments/external/plantdoc_v1/domain_shift.png",
+    "copia": true
+  },
+  "errores_B_test.jpg": {
+    "origen": "experiments/classification/exp2/test_evaluation/test_subset__color_manchas__svm_lineal.csv.gz",
+    "seleccion": "4 FN y 4 FP al azar (semilla 42)",
+    "imagenes": [
+      {
+        "image_id": "pv_6c617b9fb0a8",
+        "disease": "spider_mites",
+        "score": -0.07478462322982216
+      },
+      {
+        "image_id": "pv_c456b2a2a00b",
+        "disease": "leaf_mold",
+        "score": -1.3754240542533722
+      },
+      {
+        "image_id": "pv_aafabd1cf6fb",
+        "disease": "spider_mites",
+        "score": -0.8833468481148072
+      },
+      {
+        "image_id": "pv_99a7bfee0cc7",
+        "disease": "leaf_mold",
+        "score": -0.7751055378782685
+      },
+      {
+        "image_id": "pv_237bf1fc41a0",
+        "disease": "healthy",
+        "score": 0.8007210136026548
+      },
+      {
+        "image_id": "pv_da699e071911",
+        "disease": "healthy",
+        "score": 0.4718452328019387
+      },
+      {
+        "image_id": "pv_3bab92011330",
+        "disease": "healthy",
+        "score": 1.2020089667685765
+      },
+      {
+        "image_id": "pv_4ddbd40b42e1",
+        "disease": "healthy",
+        "score": 0.1304262107527996
+      }
+    ]
+  },
+  "kmeans_ab.pdf": {
+    "origen": "data/raw/plantvillage/raw/color/Tomato___Late_blight/42bc64dd-b367-4cc0-b5df-689c1e86705d___RS_Late.B 4906.JPG",
+    "image_id": "pv_aade1d35db21"
+  },
+  "manchas_ejemplos.jpg": {
+    "origen": "data/processed/features_v1_subset.csv (train) y data/raw/plantvillage",
+    "imagenes": [
+      {
+        "image_id": "pv_b03f078427e8",
+        "disease_name": "late_blight",
+        "spot_area_frac": 0.216484
+      },
+      {
+        "image_id": "pv_33daf4ff60da",
+        "disease_name": "early_blight",
+        "spot_area_frac": 0.0777688
+      },
+      {
+        "image_id": "pv_1fed4d3cacc3",
+        "disease_name": "septoria_leaf_spot",
+        "spot_area_frac": 0.0239691
+      },
+      {
+        "image_id": "pv_e82ac390b711",
+        "disease_name": "leaf_mold",
+        "spot_area_frac": 0.00398741
+      },
+      {
+        "image_id": "pv_8711cd582973",
+        "disease_name": "yellow_leaf_curl_virus",
+        "spot_area_frac": 0.00222983
+      },
+      {
+        "image_id": "pv_a4dde5e897a4",
+        "disease_name": "spider_mites",
+        "spot_area_frac": 0.000948692
+      }
+    ],
+    "seleccion": "hoja central al ordenar por spot_area_frac dentro de cada enfermedad"
+  },
+  "misma_hoja.jpg": {
+    "origen": "reports/data/target_spot_leaves.jpg",
+    "copia": true
+  },
+  "nitidez.pdf": {
+    "origen": [
+      "data/processed/features_v1_subset.csv (train)",
+      "experiments/classification/exp2/metrics.csv (test_subset, svm_lineal)"
+    ]
+  },
+  "paso_clusters.png": {
+    "origen": "data/raw/plantvillage/raw/color/Tomato___Late_blight/42bc64dd-b367-4cc0-b5df-689c1e86705d___RS_Late.B 4906.JPG",
+    "image_id": "pv_aade1d35db21"
+  },
+  "paso_manchas.jpg": {
+    "origen": "data/raw/plantvillage/raw/color/Tomato___Late_blight/42bc64dd-b367-4cc0-b5df-689c1e86705d___RS_Late.B 4906.JPG",
+    "image_id": "pv_aade1d35db21"
+  },
+  "paso_mascara.jpg": {
+    "origen": "data/raw/plantvillage/raw/color/Tomato___Late_blight/42bc64dd-b367-4cc0-b5df-689c1e86705d___RS_Late.B 4906.JPG",
+    "image_id": "pv_aade1d35db21"
+  },
+  "paso_original.jpg": {
+    "origen": "data/raw/plantvillage/raw/color/Tomato___Late_blight/42bc64dd-b367-4cc0-b5df-689c1e86705d___RS_Late.B 4906.JPG",
+    "image_id": "pv_aade1d35db21"
+  },
+  "paso_umbral_verde.jpg": {
+    "origen": "data/raw/plantvillage/raw/color/Tomato___Late_blight/42bc64dd-b367-4cc0-b5df-689c1e86705d___RS_Late.B 4906.JPG",
+    "image_id": "pv_aade1d35db21"
+  },
+  "propia_mascara.jpg": {
+    "origen": "experiments/own/v1/figures/c01_gris_roi.jpg",
+    "filas": [
+      41,
+      323
+    ],
+    "columnas": [
+      570,
+      887
+    ]
+  },
+  "propia_regiones.jpg": {
+    "origen": "experiments/own/v1/figures/c01_gris_roi.jpg",
+    "filas": [
+      41,
+      323
+    ],
+    "columnas": [
+      1051,
+      1368
+    ]
+  },
+  "propia_roi.jpg": {
+    "origen": "experiments/own/v1/figures/c01_gris_roi.jpg",
+    "filas": [
+      41,
+      323
+    ],
+    "columnas": [
+      143,
+      354
+    ]
+  },
+  "ref_a.jpg": {
+    "origen": "experiments/segmentation/tuning_train/reference_examples.jpg",
+    "fila": 0,
+    "grupo": "menor"
+  },
+  "ref_b.jpg": {
+    "origen": "experiments/segmentation/tuning_train/reference_examples.jpg",
+    "fila": 3,
+    "grupo": "menor"
+  },
+  "ref_c.jpg": {
+    "origen": "experiments/segmentation/tuning_train/reference_examples.jpg",
+    "fila": 1,
+    "grupo": "menor"
+  },
+  "ref_d.jpg": {
+    "origen": "experiments/segmentation/tuning_train/reference_examples.jpg",
+    "fila": 4,
+    "grupo": "mayor"
+  },
+  "seg_tizon_tardio.jpg": {
+    "origen": "data/raw/plantvillage, val del subconjunto",
+    "image_id": "pv_e0b8c648e56e",
+    "seleccion": "hoja central al ordenar por diferencia de cobertura no verde"
+  },
+  "seg_tylcv.jpg": {
+    "origen": "data/raw/plantvillage, val del subconjunto",
+    "image_id": "pv_f3ed91ee84f1",
+    "seleccion": "hoja central al ordenar por diferencia de cobertura no verde"
+  },
+  "taiwan_leaflet_simple.jpg": {
+    "origen": "experiments/external/taiwan_v1/grid_B_leaflet_simple.jpg",
+    "celdas": [
+      {
+        "cell": 1,
+        "outcome": "NC",
+        "image_id": "tw_ccc3dcd88546"
+      },
+      {
+        "cell": 2,
+        "outcome": "FN",
+        "image_id": "tw_d91a9722b6f7"
+      },
+      {
+        "cell": 9,
+        "outcome": "OK",
+        "image_id": "tw_6323c1fdd9a5"
+      },
+      {
+        "cell": 10,
+        "outcome": "OK",
+        "image_id": "tw_c597c9e34578"
+      }
+    ],
+    "atribucion": "Huang y Chang (2020), Mendeley Data, CC BY 4.0"
+  }
+}

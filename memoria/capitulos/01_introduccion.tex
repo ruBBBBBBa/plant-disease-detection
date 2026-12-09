@@ -10,16 +10,20 @@
 \section{Restricción: visión por computador clásica}
 \pendiente{Explicar qué significa: procesado con operaciones interpretables, características diseñadas a mano y clasificadores tradicionales. Ni redes neuronales ni modelos preentrenados en ninguna etapa. Ventaja que se aprovecha luego: cada decisión se puede explicar (contribuciones del SVM lineal).}
 
+% fuente: reports/memoria/figuras.json (dom_*); scripts/make_memoria_figures.py --only dominios
 \begin{figure}[H]
   \centering
-  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{healthy}\caption{Hojas sanas.}\end{subfigure}\hfill
-  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{late}\caption{Tizón tardío.}\end{subfigure}
-  \caption{Ejemplos de PlantVillage: una hoja centrada sobre fondo uniforme.}\label{fig:ejemplos}
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_pv_sana}\caption{PlantVillage}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_pv_enferma}\caption{PlantVillage}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_plantdoc}\caption{PlantDoc}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_propia}\caption{Foto propia}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_taiwan}\caption{Taiwán}\end{subfigure}
+  \caption{Una imagen de cada fuente, elegida al azar (recorte cuadrado central): (a) sana, (b) araña roja, (c) sana, (d) sana y (e) tizón tardío. El sistema se entrena con PlantVillage: una hoja sobre fondo uniforme. Imágenes (c) y (e): \citet{singh2020plantdoc} y \citet{chang2020tomato}, CC~BY~4.0.}\label{fig:ejemplos}
 \end{figure}
 
 \section{Condiciones de funcionamiento}\label{sec:condiciones}
 \begin{table}[H]\centering\small
-\caption{Condiciones de captura para las que el sistema está validado.}\label{tab:condiciones}
+\caption{Condiciones de captura de PlantVillage: las únicas en las que se ha medido el sistema.}\label{tab:condiciones}
 \begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
 Condición & Requisito \\\midrule
 Contenido & Una sola hoja o folíolo, centrado \\

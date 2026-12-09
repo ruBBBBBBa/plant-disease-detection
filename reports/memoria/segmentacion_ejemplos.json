@@ -1,0 +1,25 @@
+{
+  "generado_con": "python scripts/make_memoria_figures.py",
+  "casos": {
+    "late_blight": {
+      "image_id": "pv_e0b8c648e56e",
+      "n_hojas_val": 20,
+      "diferencia_caso_mostrado": 0.10250682551501611,
+      "diferencia_media": 0.25753310919217515,
+      "cobertura_no_verde_caso_mostrado": {
+        "kmeans": 0.5286671630677587,
+        "hsv_green": 0.42616033755274263
+      }
+    },
+    "yellow_leaf_curl_virus": {
+      "image_id": "pv_f3ed91ee84f1",
+      "n_hojas_val": 20,
+      "diferencia_caso_mostrado": -0.0784593437945792,
+      "diferencia_media": -0.1376731456198261,
+      "cobertura_no_verde_caso_mostrado": {
+        "kmeans": 0.8059914407988588,
+        "hsv_green": 0.884450784593438
+      }
+    }
+  }
+}

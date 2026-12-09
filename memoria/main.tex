@@ -62,7 +62,10 @@
 
 % --- Matemáticas y referencias --------------------------------------
 \usepackage{amsmath,amssymb}
-\usepackage[numbers,sort&compress]{natbib}
+% biblatex + biber: bibliografía en español («y», «En»); natbib=true mantiene \citep y \citet.
+\usepackage[backend=biber,style=numeric-comp,sorting=none,natbib=true,
+  maxbibnames=10,giveninits=true,language=spanish]{biblatex}
+\addbibresource{referencias.bib}
 \usepackage[hidelinks]{hyperref}
 \usepackage[spanish,noabbrev]{cleveref}
 \crefname{lstlisting}{código}{códigos}
@@ -73,9 +76,11 @@
 \newcommand{\ba}{\textit{balanced accuracy}}
 % Recuadro de borrador: lo que falta por escribir en cada sección.
 % Para la versión final basta con dejarla vacía: \renewcommand{\pendiente}[1]{}
-\newcommand{\pendiente}[1]{\par\noindent{\setlength{\fboxsep}{5pt}%
+% \parfillskip a 0 dentro del grupo: con parskip=half, KOMA deja 1 em libre al final de cada
+% párrafo y un recuadro a todo el ancho se saldría del margen esos 10,95 pt.
+\newcommand{\pendiente}[1]{\par{\setlength{\parfillskip}{0pt}\noindent\setlength{\fboxsep}{5pt}%
   \colorbox{ambar!10}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
-  \small\color{ambar!80!black}\textbf{Pendiente.} #1\end{minipage}}}\par}
+  \small\color{ambar!80!black}\textbf{Pendiente.} #1\end{minipage}}\par}}
 
 % --- Datos de portada ------------------------------------------------
 \newcommand{\titulo}{Detección de hojas de tomate sanas y enfermas\\ con visión por computador clásica}
@@ -89,6 +94,7 @@
 \begin{document}
 
 % =====================================================================
+\pagenumbering{alph}% la portada no comparte el ancla «page.1» de hyperref con el resumen
 \begin{titlepage}
   \centering
   {\large\textsc{Universidad de Deusto}\par}
@@ -129,8 +135,7 @@
 \input{capitulos/06_discusion}
 \input{capitulos/07_conclusiones}
 
-\bibliographystyle{unsrtnat}
-\bibliography{referencias}
+\printbibliography[heading=bibintoc]
 
 \appendix
 \input{anexos/A_caracteristicas}

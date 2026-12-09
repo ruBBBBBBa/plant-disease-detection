@@ -1,0 +1,57 @@
+{
+  "generado_con": "python scripts/make_memoria_figures.py",
+  "mediana_spot_area_frac_train": {
+    "bacterial_spot": 0.0143,
+    "early_blight": 0.0774,
+    "healthy": 0.0007,
+    "late_blight": 0.2111,
+    "leaf_mold": 0.0039,
+    "septoria_leaf_spot": 0.0235,
+    "spider_mites": 0.0009,
+    "target_spot": 0.0017,
+    "yellow_leaf_curl_virus": 0.0022
+  },
+  "n_train": {
+    "bacterial_spot": 88,
+    "early_blight": 88,
+    "healthy": 703,
+    "late_blight": 88,
+    "leaf_mold": 84,
+    "septoria_leaf_spot": 88,
+    "spider_mites": 88,
+    "target_spot": 88,
+    "yellow_leaf_curl_virus": 91
+  },
+  "casos_mostrados": [
+    {
+      "image_id": "pv_b03f078427e8",
+      "disease_name": "late_blight",
+      "spot_area_frac": 0.216484
+    },
+    {
+      "image_id": "pv_33daf4ff60da",
+      "disease_name": "early_blight",
+      "spot_area_frac": 0.0777688
+    },
+    {
+      "image_id": "pv_1fed4d3cacc3",
+      "disease_name": "septoria_leaf_spot",
+      "spot_area_frac": 0.0239691
+    },
+    {
+      "image_id": "pv_e82ac390b711",
+      "disease_name": "leaf_mold",
+      "spot_area_frac": 0.00398741
+    },
+    {
+      "image_id": "pv_8711cd582973",
+      "disease_name": "yellow_leaf_curl_virus",
+      "spot_area_frac": 0.00222983
+    },
+    {
+      "image_id": "pv_a4dde5e897a4",
+      "disease_name": "spider_mites",
+      "spot_area_frac": 0.000948692
+    }
+  ]
+}

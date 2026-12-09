@@ -1,0 +1,43 @@
+{
+  "generado_con": "python scripts/make_memoria_figures.py",
+  "imagen": {
+    "image_id": "pv_aade1d35db21",
+    "image_path": "data/raw/plantvillage/raw/color/Tomato___Late_blight/42bc64dd-b367-4cc0-b5df-689c1e86705d___RS_Late.B 4906.JPG",
+    "split": "train",
+    "disease_name": "late_blight"
+  },
+  "kmeans": {
+    "centros_ab": [
+      [
+        5.6,
+        5.35
+      ],
+      [
+        -18.38,
+        23.67
+      ],
+      [
+        4.04,
+        22.63
+      ]
+    ],
+    "papel": [
+      "fondo",
+      "hoja (verde)",
+      "hoja (lesión)"
+    ],
+    "fraccion_del_borde": [
+      0.9971,
+      0.0,
+      0.0029
+    ],
+    "border_share": 0.3
+  },
+  "leaf_area_frac": 0.4446868896484375,
+  "spot_count": 5,
+  "spot_area_frac": 0.14624438115499433,
+  "frac_hoja_perdida_umbral_verde": 0.08489174072676114,
+  "definiciones": {
+    "frac_hoja_perdida_umbral_verde": "píxeles de la máscara K-means + postprocesado que no están en la del umbral HSV de verde + postprocesado, sobre los primeros"
+  }
+}

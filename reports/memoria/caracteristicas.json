@@ -1,0 +1,14 @@
+{
+  "generado_con": "python scripts/make_memoria_figures.py",
+  "por_familia": {
+    "calidad": 3,
+    "diagnostico": 1,
+    "color": 43,
+    "textura": 22,
+    "manchas": 7
+  },
+  "total": 76,
+  "indicador_aparte": "mask_empty",
+  "variante_A_combinadas": 72,
+  "variante_B_color_manchas": 50
+}

@@ -1,0 +1,34 @@
+{
+  "generado_con": "python scripts/make_memoria_figures.py",
+  "mediana_nitidez_train": {
+    "healthy": 20111.9,
+    "bacterial_spot": 951.826,
+    "early_blight": 2829.58,
+    "late_blight": 5853.76,
+    "leaf_mold": 3818.465,
+    "septoria_leaf_spot": 5895.945,
+    "spider_mites": 8493.795,
+    "target_spot": 9310.845,
+    "yellow_leaf_curl_virus": 3947.77
+  },
+  "n_train": {
+    "healthy": 703,
+    "bacterial_spot": 88,
+    "early_blight": 88,
+    "late_blight": 88,
+    "leaf_mold": 84,
+    "septoria_leaf_spot": 88,
+    "spider_mites": 88,
+    "target_spot": 88,
+    "yellow_leaf_curl_virus": 91
+  },
+  "ba_test_subset_svm_lineal": {
+    "textura": 0.9560810810810811,
+    "textura_suavizada": 0.8614864864864864,
+    "control_nitidez": 0.9459459459459459,
+    "manchas": 0.7364864864864864,
+    "color": 0.9459459459459459,
+    "color_manchas": 0.9391891891891891,
+    "combinadas": 0.972972972972973
+  }
+}
