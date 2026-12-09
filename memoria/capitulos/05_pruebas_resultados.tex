@@ -1,0 +1,62 @@
+% =====================================================================
+% Capítulo 5 — Requisito 4: plan de pruebas, ejemplos, resultados y
+% comentarios.                                    Presupuesto: 7 páginas
+% =====================================================================
+\chapter{Plan de pruebas y resultados}\label{cap:pruebas}
+
+\section{Plan de pruebas}
+\begin{table}[H]\centering\small
+\caption{Plan de pruebas. Las hipótesis de las pruebas externas se fijaron antes de ver los resultados.}\label{tab:plan}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright}p{0.24\linewidth}>{\raggedright}p{0.17\linewidth}X@{}}\toprule
+Prueba & Objetivo & Datos & Métrica y criterio \\\midrule
+P1 Segmentación & Elegir el método que conserve las lesiones & PV val; test una vez & IoU, Dice, cobertura no verde \\
+P2 Clasificación & Elegir características y modelo & PV CV + val; test una vez & \ba{}, recall \clase{diseased}, IC \\
+P3 Controles & Medir el sesgo de nitidez & PV test & \ba{} con solo nitidez y con textura suavizada \\
+P4 PlantDoc & Transferencia a fotos de campo (H1--H3) & 743 imágenes & Cobertura, \ba{} \\
+P5 Fotos propias & Efecto del fondo (H4--H6) & 97 folíolos sanos & Predicciones, puntuación por fondo \\
+P6 Taiwán & Tipo de imagen y gray world (H7--H9) & 622 imágenes & Cobertura y \ba{} por condición \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{P1: segmentación}
+\begin{table}[H]\centering\small
+\caption{Segmentación en validación (con postprocesado).}\label{tab:seg}
+\begin{tabular}{@{}lS[table-format=1.3]S[table-format=1.3]S[table-format=1.3]@{}}\toprule
+Método & {IoU} & {IoU enfermas} & {Cobertura no verde} \\\midrule
+GrabCut & 0.910 & 0.898 & 0.741 \\
+Watershed & 0.924 & 0.912 & 0.703 \\
+Umbral HSV de verde & 0.927 & 0.933 & 0.743 \\
+Otsu & 0.940 & 0.919 & 0.687 \\
+\textbf{K-means $(a^*,b^*)$} & \bfseries 0.943 & \bfseries 0.954 & \bfseries 0.854 \\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth]{ov_kmeans}\\[2pt]
+  \includegraphics[width=\linewidth]{ov_hsv}
+  \caption{Arriba, K-means; abajo, umbral de verde, sobre las mismas imágenes de validación.}\label{fig:seg-ejemplos}
+\end{figure}
+\pendiente{Comentario: K-means gana sobre todo en cobertura no verde, que es lo que importa para no perder síntomas. Resultado en test, evaluado una sola vez (IoU 0,932; IoU de enfermas 0,932; cobertura no verde de enfermas 0,768).}
+
+\subsection{Limitaciones de la referencia}
+\pendiente{La referencia son las imágenes \emph{segmented} de PlantVillage (máscara = $\max(B,G,R) > 22$, rellena). No es una verdad absoluta: pierde la necrosis muy oscura, que se confunde con su fondo negro, y a veces incluye fondo azulado. Por eso un IoU de 1,0 no sería «perfecto»: parte del desacuerdo es error de la referencia, y por eso añadimos la cobertura no verde y revisamos ejemplos a mano (\cref{fig:referencia}). Volver a citarlo como limitación en la \cref{sec:limitaciones}.}
+\begin{figure}[H]\centering\includegraphics[width=0.45\linewidth]{reference}
+\caption{Ejemplos de la referencia de PlantVillage con sus defectos.}\label{fig:referencia}\end{figure}
+
+\section{P2: clasificación en PlantVillage}
+\pendiente{Tabla por grupo de características con SVM lineal (val). Tabla de variantes A/B/C (val y test). A en test completo: \ba{} 0,977 con IC. Recall por enfermedad. Figura de errores en val con comentario.}
+
+\section{P3: controles del sesgo de nitidez}
+\pendiente{AUC de la nitidez 0,014 (medianas 20\,112 frente a 952--9\,311). Solo nitidez: 0,946 en test. Textura suavizada ($\sigma=3$): 0,956 $\to$ 0,861. Figura de boxplots.}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{boxplots}
+\caption{Las diez características que más separan las clases en train.}\label{fig:boxplots}\end{figure}
+
+\section{P4: PlantDoc}
+\pendiente{Cobertura 22,6\,\%; \ba{} total $\approx$ 0,11 y solo concluyentes $\approx$ 0,505. H1--H3. Figura de cambio de dominio.}
+
+\section{P5: fotos propias}
+\pendiente{93 \clase{diseased}, 2 \clase{healthy}, 2 no concluyentes (modo ROI, variante B); 80\,\% no concluyente en modo automático. Efecto techo en H4--H6. Contribución de $b^*$; residuo del tratamiento como factor de confusión. Exploratorio: ICC $\approx 0$, fondo blanco con mayor puntuación en 8 de 10 hojas.}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,trim=0 140 0 0,clip]{own_roi}
+\caption{Folíolo sano clasificado como enfermo y sus contribuciones.}\label{fig:own}\end{figure}
+
+\section{P6: dataset de Taiwán y normalización de color}
+\pendiente{Anotación ciega por tipo y fondo; ninguna sana con fondo simple. Tabla A/B/B$'$ (total y concluyentes). Cobertura 36\,\%. H7 apoyada (0,394 [0,310; 0,477]); H8 derivada; H9 no concluyente ($-0{,}029$ [$-0{,}057$; $0{,}002$]). 41 de 124 enfermas concluyentes en \emph{leaflet + simple} llamadas sanas.}

@@ -1,0 +1,20 @@
+% =====================================================================
+% Capítulo 4 — Requisito 3: código comentado.    Presupuesto: 3 páginas
+% =====================================================================
+\chapter{Implementación}\label{cap:implementacion}
+
+\section{Organización del código y reproducibilidad}
+\pendiente{Estructura \texttt{src/} (lógica), \texttt{scripts/} (CLI con \texttt{argparse}), \texttt{configs/} (parámetros congelados), \texttt{tests/} (imágenes sintéticas). Semillas fijas, rutas relativas, el test se evalúa con un commit concreto. Bibliotecas: OpenCV, NumPy, scikit-image, scikit-learn. Enlace al repositorio.}
+
+\section{Fragmentos principales}
+\pendiente{Cada fragmento, recortado a lo esencial (10--20 líneas) y seguido de 3--4 líneas que expliquen las decisiones:
+\begin{enumerate*}[label=(\arabic*)]
+\item \texttt{segment\_kmeans}: Lab sin $L^*$ y regla del borde;
+\item \texttt{postprocess} y \texttt{fill\_holes};
+\item media circular de H en \texttt{color\_features};
+\item \texttt{spot\_mask};
+\item construcción del \texttt{Pipeline} y la validación cruzada agrupada.
+\end{enumerate*}}
+
+\section{Herramienta de predicción}
+\pendiente{\texttt{predict.py}: modo automático y modo ROI con GrabCut; salida con la puntuación (no es una probabilidad) y las cinco mayores contribuciones $w_i z_i$.}

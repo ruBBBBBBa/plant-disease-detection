@@ -1,0 +1,27 @@
+% =====================================================================
+% Capítulo 2 — Datos y metodología experimental. Presupuesto: 3 páginas
+% =====================================================================
+\chapter{Datos y metodología experimental}\label{cap:datos}
+
+\section{Conjuntos de datos}
+\begin{table}[H]\centering\small
+\caption{Conjuntos de datos y papel de cada uno.}\label{tab:datasets}
+\begin{tabularx}{\linewidth}{@{}l S[table-format=5.0] X@{}}\toprule
+Conjunto & {Imágenes} & Uso \\\midrule
+PlantVillage (tomate) \citep{hughes2015plantvillage} & 18160 & Entrenamiento, validación y test interno \\
+PlantDoc (tomate) \citep{singh2020plantdoc} & 743 & Test externo \\
+Fotos propias & 97 & Test externo (folíolos sanos, tres fondos) \\
+Hojas de Taiwán \citep{huang2020tomato} & 622 & Test externo con anotación ciega \\\bottomrule
+\end{tabularx}
+\end{table}
+\pendiente{Mapeo explícito de las 10 clases a \clase{healthy}/\clase{diseased} conservando el nombre de la enfermedad.}
+
+\section{Fugas de datos y particiones agrupadas por hoja}
+\pendiente{Definir fuga de datos. Problema concreto: 3--4 fotos por hoja física. Solución: \texttt{leaf\_group\_id} (63\,\% de las imágenes), particiones 70/15/15 agrupadas con semilla 42 (train \num{8987}, val \num{1928}, test \num{1900}), exclusión de \num{5345} imágenes sin hoja conocida, recuperación de Target Spot. Casi-duplicados con dHash (64 bits, Hamming $\le 2$): explicar en 3 líneas cómo funciona.}
+\begin{figure}[H]\centering
+  \includegraphics[width=0.6\linewidth]{target}
+  \caption{Cada fila es la misma hoja física fotografiada varias veces.}\label{fig:misma-hoja}
+\end{figure}
+
+\section{Protocolo y métricas}
+\pendiente{Subconjunto equilibrado 999+999. Reglas: ajustar con train, elegir con val, test una sola vez con el código congelado; tests externos nunca para ajustar. Métricas: \ba{} (por qué), recall de \clase{diseased}, matriz de confusión, ROC-AUC; IC por \emph{bootstrap} agrupado por hoja; máscara vacía cuenta como error.}

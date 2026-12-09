@@ -1,0 +1,69 @@
+% =====================================================================
+% Capítulo 3 — Requisito 2 (algoritmos y parámetros) y diagrama de flujo
+% del requisito 3.                                Presupuesto: 7 páginas
+% =====================================================================
+\chapter{Estrategia de la solución}\label{cap:estrategia}
+
+\section{Visión general}\label{sec:flujo}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+  node distance=5mm and 6mm,
+  box/.style={draw=verdehoja,thick,rounded corners=2pt,fill=white,align=center,
+              font=\small,minimum height=11mm,text width=29mm},
+  dec/.style={draw=ambar,thick,diamond,aspect=2.2,fill=ambar!8,align=center,
+              font=\small,inner sep=1pt,text width=22mm},
+  nores/.style={box,draw=ambar,fill=ambar!8},
+  fin/.style={box,fill=verdehoja!10},
+  >={Stealth[length=2.2mm]},every edge/.style={draw,->,gray!80!black}]
+  \node[box] (in) {Imagen BGR\\\footnotesize lado mayor 256 px};
+  \node[box,right=of in] (seg) {Segmentación\\\footnotesize K-means, $k{=}3$, $(a^*,b^*)$};
+  \node[box,right=of seg] (post) {Postprocesado\\\footnotesize apertura, cierre,\\ \footnotesize mayor comp., huecos};
+  \node[dec,below=7mm of post] (q) {¿Máscara\\válida?};
+  \node[nores,right=6mm of q,text width=20mm] (nc) {No\\concluyente};
+  \node[box,below=7mm of q,text width=58mm] (feat) {Características en la máscara (77)\\\footnotesize color · textura (GLCM, LBP) · manchas};
+  \node[box,left=of feat] (sc) {Estandarización\\\footnotesize media y desv.\ de train};
+  \node[box,below=6mm of sc] (svm) {SVM lineal\\\footnotesize $f(\mathbf{x})=\mathbf{w}^\top\mathbf{z}+b$};
+  \node[fin,right=of svm,text width=58mm] (res) {$f<0$: \clase{healthy} \quad $f>0$: \clase{diseased}};
+  \path (in) edge (seg) (seg) edge (post) (post) edge (q)
+        (q) edge node[above,font=\footnotesize]{no} (nc)
+        (q) edge node[right,font=\footnotesize]{sí} (feat)
+        (feat) edge (sc) (sc) edge (svm) (svm) edge (res);
+\end{tikzpicture}
+\caption{Diagrama de flujo de la solución final. En ámbar, la parte que decide cuándo no responder.}\label{fig:flujo}
+\end{figure}
+\pendiente{Recorrer el diagrama con la hoja de ejemplo de la \cref{fig:paso-a-paso}: valores reales (área 0,463; 6 manchas; 14,8\,\% de área en manchas; el umbral de verde perdería el 7,9\,\% de la hoja).}
+\begin{figure}[H]\centering
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p1_original}\caption{Original}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p2_kmeans}\caption{Clústeres}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p3_kmeans_overlay}\caption{Máscara}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p3_hsv_lost}\caption{Umbral verde}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{p4_spots}\caption{Candidatas}\end{subfigure}
+  \caption{Una hoja con tizón tardío a lo largo del pipeline.}\label{fig:paso-a-paso}
+\end{figure}
+
+\section{Segmentación de la hoja}\label{sec:segmentacion}
+\subsection{Alternativas evaluadas}
+\pendiente{Tabla breve con los 5 métodos (umbral HSV de verde, Otsu, K-means, GrabCut, watershed), idea y tema de clase. Por qué importa: las características solo se calculan dentro de la máscara y el umbral de verde descarta los síntomas.}
+\subsection{Método elegido: K-means en el plano cromático}
+\pendiente{Lab sin $L^*$ (IoU en train 0,52 $\to$ 0,93), $k=3$, k-means++, 4000 píxeles de muestra, semilla 42. Regla del borde: fondo si ocupa $\ge 30\,\%$ del borde de la imagen; por qué falló la regla anterior.}
+\begin{figure}[H]\centering\includegraphics[width=0.5\linewidth]{kmeans_ab}
+\caption{Píxeles de la hoja de ejemplo en el plano $(a^*,b^*)$ y centros de K-means.}\label{fig:kmeans-ab}\end{figure}
+\subsection{Postprocesado morfológico}
+\pendiente{Apertura y cierre 3$\times$3, mayor componente conexa, relleno de huecos con \texttt{floodFill}. Matiz: el relleno solo recupera lesiones interiores.}
+
+\section{Características}\label{sec:caracteristicas}
+\pendiente{Introducción: 77 columnas, todas dentro de la máscara; diccionario completo en el \cref{anx:caracteristicas}. No se supone que verde = sano.}
+\subsection{Color}
+\pendiente{HSV y Lab, media circular de H (escala 0--179 de OpenCV), histogramas, fracciones de amarillo/marrón/oscuro con sus umbrales.}
+\subsection{Textura}
+\pendiente{GLCM (32 niveles, $d=1$, fondo eliminado) y LBP uniforme ($P=16$, $R=2$, máscara erosionada). Relación con la textura y los descriptores binarios del Tema 6.}
+\subsection{Manchas}
+\pendiente{Regiones candidatas: unión de tonos anómalos, apertura 3$\times$3, área mínima 10 px. Descriptores de región: número, área, solidez, excentricidad, circularidad. No son «dónde mira» el clasificador.}
+\subsection{Calidad y nitidez}
+\pendiente{Tres medidas de calidad (solo para la regla de no concluyente) y varianza del laplaciano como diagnóstico.}
+
+\section{Clasificación}\label{sec:clasificacion}
+\pendiente{Pipeline \texttt{StandardScaler}+clasificador; 5 modelos (kNN, SVM lineal y RBF, árbol, Random Forest) $\times$ 8 grupos de características; validación cruzada agrupada por hoja; elección con val y desempate ($<0{,}005$) a favor del modelo más simple. Variantes A, B y C, y por qué se conserva B.}
+
+\section{Regla de «no concluyente»}\label{sec:no-concluyente}
+\pendiente{Máscara vacía o alguna medida de calidad fuera de [p0,5; p99,5] de train+val. Tabla con los tres rangos. Marca el 2,3\,\% de PlantVillage.}

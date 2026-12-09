@@ -1,0 +1,35 @@
+% =====================================================================
+% Capítulo 1 — Requisito 1 del profesor: especificación del problema
+% y condiciones de funcionamiento.            Presupuesto: 2,5 páginas
+% =====================================================================
+\chapter{Introducción y especificación del problema}\label{cap:intro}
+
+\section{Motivación y objetivo}
+\pendiente{Por qué detectar hojas enfermas (detección temprana en cultivo). Objetivo concreto: dada una foto de una hoja de tomate, decir \clase{healthy}, \clase{diseased} o \emph{no concluyente}. Qué \textbf{no} se hace: identificar la enfermedad concreta (aunque se guarda para analizar errores).}
+
+\section{Restricción: visión por computador clásica}
+\pendiente{Explicar qué significa: procesado con operaciones interpretables, características diseñadas a mano y clasificadores tradicionales. Ni redes neuronales ni modelos preentrenados en ninguna etapa. Ventaja que se aprovecha luego: cada decisión se puede explicar (contribuciones del SVM lineal).}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{healthy}\caption{Hojas sanas.}\end{subfigure}\hfill
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{late}\caption{Tizón tardío.}\end{subfigure}
+  \caption{Ejemplos de PlantVillage: una hoja centrada sobre fondo uniforme.}\label{fig:ejemplos}
+\end{figure}
+
+\section{Condiciones de funcionamiento}\label{sec:condiciones}
+\begin{table}[H]\centering\small
+\caption{Condiciones de captura para las que el sistema está validado.}\label{tab:condiciones}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Condición & Requisito \\\midrule
+Contenido & Una sola hoja o folíolo, centrado \\
+Fondo & Uniforme, rodeando la hoja \\
+Iluminación & Difusa, sin sombras duras ni reflejos \\
+Resolución & Lado mayor normalizado a 256 px (\texttt{INTER\_AREA}) \\
+Dominio & Imágenes tomadas como las de PlantVillage \\\bottomrule
+\end{tabularx}
+\end{table}
+\pendiente{Explicar que estas condiciones se comprueban automáticamente con la regla de «no concluyente» (\cref{sec:no-concluyente}) y que fuera de ellas el sistema no es fiable (\cref{cap:discusion}).}
+
+\section{Estructura de la memoria}
+\pendiente{Un párrafo: qué contiene cada capítulo.}
