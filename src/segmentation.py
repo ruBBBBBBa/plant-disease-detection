@@ -2,7 +2,7 @@
 
 Todos los métodos reciben una imagen BGR ``uint8`` y devuelven una máscara ``uint8`` 0/255 del
 mismo alto y ancho (255 = hoja). Ninguno usa aprendizaje: son técnicas del Tema 5 (umbralización,
-Otsu, K-means, watershed) y de la práctica de segmentación (GrabCut, watershed con marcadores).
+Otsu, K-means, watershed) y de la práctica 4 (GrabCut, watershed con marcadores).
 
 Convenciones de OpenCV que hay que recordar: las imágenes son BGR; en HSV de 8 bits H va de
 0 a 179 (grados / 2) y S, V de 0 a 255; en Lab de 8 bits a* y b* están desplazados +128.
@@ -75,7 +75,7 @@ def segment_hsv_green(
 ) -> np.ndarray:
     """M1 — Umbral de color en HSV con ``cv2.inRange`` (baseline).
 
-    Técnica: umbralización por rangos en un espacio de color (Tema 5 y práctica de color).
+    Técnica: umbralización por rangos en un espacio de color (Temas 2 y 5).
     Se queda con los píxeles de tono verde (H en [h_min, h_max], escala 0–179) suficientemente
     saturados y claros. Es el método «obvio» y sirve para medir lo que se pierde al suponer que
     la hoja es verde: las lesiones marrones y amarillas caen fuera del rango.
@@ -152,7 +152,7 @@ def segment_grabcut(
 ) -> np.ndarray:
     """M4 — GrabCut inicializado con la máscara de Otsu (M2) (``cv2.grabCut``).
 
-    Técnica: GrabCut de la práctica de segmentación (modelos de color por mezcla de gaussianas
+    Técnica: GrabCut de la práctica 4 (modelos de color por mezcla de gaussianas
     + corte de grafo). En vez de un rectángulo se inicializa con M2: sus píxeles de hoja son
     «probable hoja», el resto «probable fondo» y una franja de ``border`` píxeles en el borde de
     la imagen puede marcarse como «fondo seguro» (0 = no, porque hay hojas que tocan el borde).
@@ -174,7 +174,7 @@ def segment_grabcut(
 def segment_watershed(
     image_bgr: np.ndarray, channel_name: str = "S", erode: int = 9, dilate: int = 9
 ) -> np.ndarray:
-    """M5 — Watershed con marcadores (``cv2.watershed``), como en la práctica.
+    """M5 — Watershed con marcadores (``cv2.watershed``), como en la práctica 4.
 
     Técnica: watershed (Tema 5) con marcadores obtenidos de Otsu (M2): «hoja segura» = máscara
     erosionada, «fondo seguro» = complemento de la máscara dilatada, y la franja intermedia queda
@@ -230,7 +230,7 @@ def largest_component(mask: np.ndarray) -> np.ndarray:
 def postprocess(mask: np.ndarray, kernel: int = 5) -> np.ndarray:
     """Postprocesado común: apertura, cierre, mayor componente conexa y relleno de huecos.
 
-    Técnica: morfología matemática y análisis de componentes conexas (Tema 5). La apertura quita
+    Técnica: morfología matemática (Tema 3) y componentes conexas (Tema 5). La apertura quita
     puntos sueltos de fondo; el cierre une pequeños cortes del borde; la mayor componente descarta
     trozos de sombra o fondo separados; el relleno recupera lesiones interiores.
     """

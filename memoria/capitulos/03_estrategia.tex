@@ -1,0 +1,425 @@
+% =====================================================================
+% Capítulo 3 — Requisito 2 (algoritmos y parámetros) y diagrama de flujo
+% del requisito 3.                                Presupuesto: 7 páginas
+% =====================================================================
+\chapter{Estrategia de la solución}\label{cap:estrategia}
+
+\section{Visión general}\label{sec:flujo}
+
+La \cref{fig:flujo} resume la solución final, la variante~B. Recibe una foto de una hoja y
+devuelve \clase{healthy}, \clase{diseased} o «no concluyente», junto con la puntuación del SVM y
+las características que más han pesado en ella. Tiene dos modos de entrada:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item el \textbf{automático}, pensado para imágenes como las de PlantVillage
+\item el modo \textbf{ROI}, en el que el usuario rodea un folíolo con un rectángulo.
+\end{itemize*}
+A partir de la máscara, el recorrido es el mismo en los dos.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+  box/.style={draw=verdehoja,thick,rounded corners=2pt,fill=white,align=center,
+              font=\footnotesize,minimum height=10mm,inner sep=2pt},
+  dec/.style={draw=ambar,thick,diamond,aspect=1.7,fill=ambar!8,align=center,
+              font=\footnotesize,inner sep=0pt,text width=15mm},
+  nores/.style={box,draw=ambar,fill=ambar!8},
+  fin/.style={box,fill=verdehoja!10},
+  det/.style={font=\scriptsize},
+  >={Stealth[length=2mm]},flow/.style={->,draw=black!70}]
+  \node[box,text width=16mm] (in) at (0,0) {Foto\\[-1pt]{\scriptsize lado mayor 256\,px}};
+  \node[box,text width=30mm] (auto) at (3.55,0.75)
+    {Automático: K-means\\[-1pt]{\scriptsize $k{=}3$ en $(a^*,b^*)$ + regla del borde}};
+  \node[box,text width=30mm] (roi) at (3.55,-0.75)
+    {ROI: GrabCut\\[-1pt]{\scriptsize rectángulo del usuario}};
+  \node[box,text width=26mm] (post) at (7.35,0)
+    {Postprocesado\\[-1pt]{\scriptsize apertura y cierre, mayor\\[-2pt] componente, relleno}};
+  \node[dec] (q) at (10.75,0) {¿Máscara\\[-1pt] válida?};
+  \node[nores,text width=17mm] (nc) at (13.55,0) {No\\[-1pt] concluyente};
+  \node[box,text width=34mm] (feat) at (10.75,-2.55)
+    {Características en la máscara\\[-1pt]{\scriptsize B: color (43) + manchas (7)}};
+  \node[box,text width=24mm] (sc) at (6.85,-2.55)
+    {Estandarización\\[-1pt]{\scriptsize $\mu$ y $\sigma$ de train}};
+  \node[box,text width=22mm] (svm) at (3.55,-2.55)
+    {SVM lineal\\[-1pt]{\scriptsize $f=\mathbf{w}^\top\mathbf{z}+b$}};
+  \node[fin,text width=25mm] (res) at (0.45,-2.55)
+    {$f>0$: \clase{diseased}\\[-1pt]$f<0$: \clase{healthy}\\[-1pt]{\scriptsize y contribuciones $w_iz_i$}};
+  \draw[flow] (in.east) -- (auto.west);
+  \draw[flow] (in.east) -- (roi.west);
+  \draw[flow] (auto.east) -- (post.west);
+  \draw[flow] (roi.east) -- (post.west);
+  \draw[flow] (post) -- (q);
+  \draw[flow] (q) -- node[above,det]{no} (nc);
+  \draw[flow] (q) -- node[right,det]{sí} (feat);
+  \draw[flow] (feat) -- (sc);
+  \draw[flow] (sc) -- (svm);
+  \draw[flow] (svm) -- (res);
+  \node[det,text=ambar!80!black,align=center,below=1mm of nc] {vacía o calidad\\[-2pt] fuera del rango\\[-2pt] de PlantVillage};
+\end{tikzpicture}
+\caption{Diagrama de flujo de la solución final (variante B). En ámbar, la decisión de no
+responder. Las 3 medidas de calidad de la máscara solo deciden el rombo; el SVM usa las 50
+características de color y manchas.}\label{fig:flujo}
+\end{figure}
+
+La \cref{fig:paso-a-paso} sigue el recorrido con una hoja de tizón tardío de \emph{train} que no
+entró en el subconjunto, de modo que el clasificador no la vio al entrenarse.
+% fuente: reports/memoria/paso_a_paso.json (pv_aade1d35db21: split train, in_subset false)
+\begin{enumerate}[leftmargin=*,label=\arabic*.]
+\item \textbf{Segmentación.} K-means agrupa los píxeles por su color en el plano $(a^*,b^*)$ en
+  tres clústeres (\cref{fig:paso-a-paso}b): fondo gris, hoja verde y lesión marrón. El clúster
+  gris ocupa el 99,7\,\% del borde de la imagen y se toma como fondo. Los otros dos son hoja,
+  lesión incluida.
+  % fuente: paso_a_paso.json, kmeans.fraccion_del_borde = 0,9971
+\item \textbf{Postprocesado.} La máscara resultante ocupa el 44,5\,\% de la imagen
+  (\cref{fig:paso-a-paso}c). Un umbral de verde habría dejado fuera el 8,5\,\% de la hoja, justo
+  la lesión que toca el borde (\cref{fig:paso-a-paso}d).
+  % fuente: paso_a_paso.json (leaf_area_frac 0,4447; frac_hoja_perdida_umbral_verde 0,0849)
+\item \textbf{Calidad.} Área 0,445, contacto con el borde 0,004 y solidez 0,824: las tres están
+  dentro de los rangos de PlantVillage (\cref{sec:no-concluyente}), así que la hoja se analiza.
+  % fuente: paso_a_paso.json (calidad y rangos_no_concluyente)
+\item \textbf{Características.} Se calculan 76 dentro de la máscara, de las que B usa 50. Para
+  mostrarlas, se marcan además las regiones de tono anómalo: 5 regiones que cubren el 14,6\,\% de
+  la hoja (\cref{fig:paso-a-paso}e).
+  % fuente: paso_a_paso.json (spot_count 5; spot_area_frac 0,1462); caracteristicas.json (76)
+\item \textbf{Clasificación.} La puntuación es $f=6{,}84>0$, así que la hoja se clasifica como
+  \clase{diseased}. De las cinco contribuciones mayores, cuatro empujan hacia «enferma»: el área
+  media, total y máxima de las regiones candidatas y la fracción de píxeles marrones. Una empuja
+  hacia «sana»: la dispersión de $a^*$ ($-2{,}39$). Los coeficientes son pesos aprendidos, no
+  reglas sobre el aspecto de una hoja enferma.
+  % fuente: paso_a_paso.json (prediccion_B: score 6,8416; top_contribuciones)
+\end{enumerate}
+Todo el proceso tarda una media de 64\,ms por imagen en mi portátil con Intel i7-1355U.
+% fuente: reports/memoria/tiempos.json (ms_por_imagen.total.media = 64,3; val, 296 imágenes)
+
+% fuente: reports/memoria/paso_a_paso.json (imagen pv_aade1d35db21, train)
+\begin{figure}[H]\centering
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_original}\caption{Original}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_clusters}\caption{Clústeres}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_mascara}\caption{Máscara}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_umbral_verde}\caption{Umbral verde}\end{subfigure}\hfill
+  \begin{subfigure}{0.19\linewidth}\includegraphics[width=\linewidth]{paso_manchas}\caption{Candidatas}\end{subfigure}
+  \caption{Una hoja con tizón tardío a lo largo del pipeline: (b) clústeres de fondo, hoja verde
+  y lesión; (c) máscara final; (d) en magenta, la parte de la hoja que perdería un umbral de verde;
+  (e) en magenta, las regiones de tono anómalo.}\label{fig:paso-a-paso}
+\end{figure}
+
+\section{Segmentación de la hoja}\label{sec:segmentacion}
+
+Todas las características se calculan dentro de la máscara de la hoja, así que lo que la
+segmentación deja fuera el clasificador no lo ve nunca. El método «obvio», quedarse con los
+píxeles verdes, supone justo lo que no se puede suponer: que la hoja es verde. Las lesiones son
+marrones, amarillas o negras, y un umbral de verde tiende a recortarlas.
+
+\subsection{Alternativas evaluadas}
+
+Se compararon cinco métodos clásicos (\cref{tab:metodos-seg}), todos seguidos del mismo
+postprocesado (\cref{sec:postprocesado}). Sus parámetros se ajustaron con 270 imágenes de
+\emph{train} (30 por clase) con un criterio fijado de antemano: la media de dos medidas frente a
+la versión \emph{segmented} de PlantVillage, que se usa como referencia. Las dos medidas son:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item el IoU, que mide el solape con esa referencia
+\item la \emph{cobertura no verde}, la fracción de sus píxeles no verdes (donde suelen estar los
+  síntomas) que el método conserva.
+\end{itemize*}
+Solo con el IoU habrían salido favorecidos los métodos que recortan las lesiones, porque una
+lesión pequeña apenas pesa en el solape total.
+% fuente: experiments/segmentation/tuning_train/summary.md; configs/segmentation.json;
+%         docs/DECISIONS.md D016
+
+% fuente: configs/segmentation.json (parámetros); experiments/segmentation/tuning_train/summary.md
+\begin{table}[H]\centering\small
+\caption{Métodos de segmentación comparados. Parámetros ajustados con \emph{train}; $H$ en la
+escala 0--179 de OpenCV.}\label{tab:metodos-seg}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{0.17\linewidth}X>{\raggedright}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}@{}}\toprule
+Método & Idea & Parámetros & Temario \\\midrule
+Umbral HSV de verde & Rango de tono, saturación y brillo (\texttt{inRange}) & $H\in[20,95]$, $S\ge30$, $V\ge20$ & Temas 2 y 5 \\
+Otsu \citep{otsu1979threshold} & Umbral global que maximiza la varianza entre clases del histograma & Canal ExG $=2G-R-B$ & Tema 5 \\
+K-means & Agrupa los colores y descarta los grupos del borde & $k=3$ en $(a^*,b^*)$; fondo si ocupa $\ge30\,\%$ del borde & Tema 5 \\
+GrabCut \citep{rother2004grabcut} & Mezclas de gaussianas y corte de grafo, iniciado con Otsu & 3 iteraciones & Tema 5, práctica 4 \\
+Watershed & Inundación desde marcadores de hoja y fondo seguros & Otsu erosionado (5) y dilatado (15) & Tema 5, práctica 4 \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Método elegido: K-means en el plano cromático}\label{sec:kmeans}
+
+Con validación se eligió K-means. Es el que mejor se ajusta a las hojas enfermas (IoU 0,954) y
+el que menos pierde la necrosis oscura del tizón tardío: conserva el 89,2\,\% de sus píxeles no
+verdes, frente al 63,5\,\% del umbral de verde. No gana en todo, y el \cref{sec:p1} lo detalla.
+También es más rápido: 18\,ms por imagen, frente a los 179\,ms de GrabCut.
+% fuente: experiments/segmentation/val/summary.md (kmeans+post: IoU enfermas 0,954; late_blight
+%         cobertura no verde 0,892 frente a 0,635 de hsv_green+post; 18,0 ms frente a 179,3 ms)
+
+\paragraph{Espacio de color.} En CIE $L^*a^*b^*$, un espacio derivado del CIEXYZ que se ve en el
+Tema~2, la luminosidad ($L^*$) queda separada del color: $a^*$ va del verde ($-$) al rojo ($+$) y
+$b^*$ del azul ($-$) al amarillo ($+$). En PlantVillage el fondo es gris, con $a^*\approx b^*\approx
+0$; la hoja sana tiene $a^*$ negativo y las lesiones, $b^*$ alto (\cref{fig:kmeans-ab}). Una
+sombra o una zona de fondo más oscura difieren sobre todo en $L^*$. Si $L^*$ entra en la distancia
+de K-means, los clústeres se forman por brillo y no por color. Quitándola, el IoU en \emph{train}
+sube de 0,52 a 0,93.
+% fuente: experiments/segmentation/tuning_train/summary.md (k=3, border_share 0,3: Lab 0,5162;
+%         ab 0,9252). OpenCV guarda a* y b* desplazados +128 en 8 bits; se restan al dibujarlos.
+
+\paragraph{Número de clústeres.} Se usan $k=3$: fondo, hoja y lesión. Con $k=2$, la lesión tiene
+que caer en el clúster de la hoja o en el del fondo, y la cobertura no verde en \emph{train} baja
+de 0,749 a 0,526. K-means se inicializa con \emph{k-means++} y 3 reinicios, y se ajusta sobre
+4000 píxeles al azar (semilla 42); después, cada píxel se asigna al centro más cercano.
+% fuente: tuning_train/summary.md (k=2 ab border 0,3: cobertura 0,526; k=3: 0,7485);
+%         src/segmentation.py (sample=4000, KMEANS_PP_CENTERS, 3 intentos, semilla 42)
+
+\paragraph{Qué clúster es fondo.} K-means agrupa, pero no dice qué es cada grupo. La primera regla
+que probé, «el fondo es el clúster menos saturado», fallaba cuando la iluminación partía el fondo en
+dos clústeres (zona iluminada y sombra), con un IoU de 0,54. La regla final usa la geometría de la
+foto: la hoja está centrada y el fondo la rodea, así que es fondo todo clúster que ocupe al menos
+el 30\,\% de los píxeles del borde de la imagen (y siempre el que más ocupe). Los valores entre el
+30 y el 50\,\% dan el mismo resultado. Una lesión no se descarta por no ser verde, sino solo si
+llena el borde.
+% fuente: docs/proceso/tareas/T03-segmentacion-hoja.md (regla de menor croma, IoU 0,54);
+%         tuning_train/summary.md (border_share 0,3–0,5 idénticos)
+
+% fuente: reports/memoria/paso_a_paso.json (centros_ab)
+\begin{figure}[H]\centering\includegraphics[width=0.48\linewidth]{kmeans_ab}
+\caption{Píxeles de la hoja de la \cref{fig:paso-a-paso} en el plano $(a^*,b^*)$, coloreados por
+clúster, con los tres centros de K-means. Fondo, hoja y lesión se separan por color sin usar el
+brillo.}\label{fig:kmeans-ab}\end{figure}
+
+\subsection{Postprocesado morfológico}\label{sec:postprocesado}
+
+La máscara de cualquier método tiene ruido: píxeles sueltos de fondo, pequeños cortes en el borde
+y trozos de sombra separados de la hoja. Se limpia en cuatro pasos:
+\begin{enumerate}[leftmargin=*,label=\arabic*.]
+\item una \textbf{apertura} con un elemento estructurante elíptico de $3\times3$ (que, a ese
+  tamaño, es una cruz: el píxel central y sus cuatro vecinos), que borra los puntos aislados;
+\item un \textbf{cierre} del mismo tamaño, que une los cortes pequeños del contorno (morfología,
+  Tema~3);
+\item la \textbf{mayor componente conexa} con 8-vecindad (conectividad, Tema~5), que descarta los
+  trozos separados;
+\item el \textbf{relleno de huecos}: se inunda el fondo desde una esquina con \texttt{floodFill},
+  y lo que no se alcanza desde fuera y no es hoja es un agujero que se añade a la máscara.
+\end{enumerate}
+El relleno recupera las lesiones interiores, aunque la segmentación las hubiera dejado fuera. En
+cambio, una lesión que toca el borde de la hoja no es un agujero y no se recupera. Es lo que le
+pasa al umbral de verde en la \cref{fig:paso-a-paso}d: la mancha superior, interior, se recupera;
+la inferior, abierta al borde, se pierde. El tamaño $3\times3$ se eligió con \emph{train} frente a
+$5\times5$ y $7\times7$. Con K-means, el postprocesado sube el IoU de validación de 0,938 a 0,943.
+% fuente: tuning_train/summary.md (núcleo 3: 0,7705; 5: 0,767; 7: 0,7619);
+%         val/summary.md (kmeans sin/con postprocesado: IoU 0,938/0,943)
+
+\subsection{Modo ROI}\label{sec:roi}
+
+En fotos con varias hojas, el modo automático no puede aislar un folíolo (\cref{cap:pruebas}).
+En el modo ROI, el usuario dibuja un rectángulo pegado al folíolo. La imagen se recorta con un
+margen del 10\,\% por lado, se normaliza a 256\,px y se segmenta con GrabCut \citep{rother2004grabcut}
+iniciado con ese rectángulo: lo de fuera es fondo seguro y lo de dentro, hoja probable. Se usan 3
+iteraciones y el mismo postprocesado. El margen se fijó solo con PlantVillage, antes de usar
+ninguna foto propia: es el menor de entre 10 y 50\,\% con el que la fracción de hoja en el recorte
+queda en el rango típico de \emph{train} y \emph{val}.
+% fuente: docs/DECISIONS.md D041 y D042; experiments/segmentation/roi_sanity_val/summary.json
+%         (margen 0,1: mediana leaf_area_frac 0,429 en [0,376; 0,474])
+
+\section{Características}\label{sec:caracteristicas}
+
+De cada máscara se calculan 76 características numéricas, todas dentro de la hoja, más un
+indicador de máscara vacía (\cref{tab:familias}; diccionario completo en el
+\cref{anx:caracteristicas}). Ninguna supone que verde sea sano: los umbrales de color se fijan con
+los píxeles sanos de \emph{train} y es el clasificador quien pondera.
+% fuente: reports/memoria/caracteristicas.json (3 + 1 + 43 + 22 + 7 = 76; indicador mask_empty)
+
+% fuente: reports/memoria/caracteristicas.json; src/training.py (FEATURE_GROUPS)
+\begin{table}[H]\centering\small
+\caption{Familias de características y quién las usa.}\label{tab:familias}
+\begin{tabularx}{\linewidth}{@{}l S[table-format=2.0] X >{\raggedright\arraybackslash}p{0.2\linewidth}@{}}\toprule
+Familia & {Nº} & Qué describe & Uso \\\midrule
+Color    & 43 & Tono, saturación, brillo y color medios y su dispersión; histogramas de $H$, $a^*$ y $b^*$; fracción de hoja amarilla, marrón y oscura & Variantes A y B \\
+Manchas  & 7  & Número, tamaño y forma de las regiones de tono anómalo & Variantes A y B \\
+Textura  & 22 & Matriz de coocurrencia (4) e histograma LBP (18) del gris & Variante A \\
+Calidad  & 3  & Área, contacto con el borde y solidez de la máscara & Regla de «no concluyente» \\
+Nitidez  & 1  & Varianza del laplaciano & Diagnóstico del sesgo \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Color}\label{sec:color}
+
+Se usan dos espacios del Tema~2, HSV y $L^*a^*b^*$, que separan el color del brillo. De cada canal
+se toman la media y la desviación dentro de la hoja. El tono necesita un trato especial porque es un ángulo: dos marrones rojizos a 2° y 358°
+están juntos, pero su media aritmética, 180°, es cian. Por eso se usa la \textbf{media circular}.
+Cada tono $h_i$ se trata como un vector unitario y se toma el ángulo de la media de esos vectores:
+\begin{equation*}
+\bar h=\operatorname{atan2}\Bigl(\textstyle\sum_i \sin h_i,\ \sum_i \cos h_i\Bigr),
+\qquad \text{varianza circular} = 1-\bigl\lVert \tfrac1n\textstyle\sum_i(\cos h_i,\sin h_i)\bigr\rVert .
+\end{equation*}
+Antes, el tono se pasa a grados desde la escala 0--179 de OpenCV, que los guarda divididos entre
+dos. Además, se guardan histogramas normalizados:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item de $H$, en 12 intervalos de 30°
+\item de $a^*$ y de $b^*$, en 8 intervalos dentro de $[-27,5]$ y $[1,48]$, los percentiles 1 y
+  99 de \emph{train}. Los valores de fuera caen en el primer o el último intervalo, lo que volverá
+  a importar con las fotos propias (\cref{sec:p5}).
+\end{itemize*}
+Por último, tres fracciones de la hoja describen tonos anómalos:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item \textbf{amarilla}, con tono entre 40° y 58°
+\item \textbf{marrón}, con tono por debajo de 40° o desde 320°
+\item \textbf{oscura}, con $V<15$ sobre 255.
+\end{itemize*}
+El tono solo cuenta si el píxel es claro y saturado ($V\ge50$, $S\ge40$), porque en un píxel
+oscuro o gris es ruido. Los límites de 58° y de $V$ son los percentiles 1 del tono y del brillo
+de los píxeles sanos de \emph{train}. Oscuro tampoco implica enfermo: en \emph{train}, las hojas
+sanas tienen \emph{más} píxeles oscuros, por sus sombras.
+% fuente: docs/FEATURES.md y configs/features.json (tones: h_green_min 29, h_brown_yellow 20,
+%         v_dark 15; hist_ranges a [-27, 5], b [1, 48]); reports/features/features_train.md
+%         (frac_dark AUC 0,206: las sanas tienen más)
+
+\subsection{Textura}
+
+La textura del Tema~6 se describe con filtros de Gabor. Aquí se usan dos descriptores clásicos que
+el temario no desarrolla como tales, pero que se pueden construir con los filtros del Tema~6 y la práctica~3:
+\begin{itemize}[leftmargin=*]
+\item La \textbf{matriz de coocurrencia} (GLCM) \citep{haralick1973textural} cuenta cuántas
+  veces aparece cada par de niveles de gris a una distancia dada (aquí, 32 niveles, distancia 1,
+  cuatro direcciones). De ella salen el contraste, la homogeneidad, la energía y la correlación.
+  El fondo se lleva al nivel 0 y se borran su fila y su columna, de modo que no cuenta ningún par
+  hoja--fondo.
+\item El \textbf{patrón binario local} uniforme (LBP) \citep{ojala2002multiresolution}, que en
+  clase aparece como descriptor de caras (Tema~7). Compara cada píxel con 16 vecinos sobre un
+  círculo de radio 2 y resume la hoja en un histograma de 18 patrones: zonas planas, bordes,
+  esquinas, puntos. Solo se evalúa en la máscara erosionada 3 píxeles, para que el círculo de
+  vecinos nunca toque el fondo.
+\end{itemize}
+La distancia y los parámetros $P$ y $R$ se eligieron con \emph{train} por la separación media
+entre clases. Ese criterio premia lo que más separa, y solo más tarde descubrí que buena parte de
+esa separación era nitidez de la foto, no síntoma (\cref{sec:p3}). La textura solo entra en la
+variante~A.
+% fuente: reports/features/tuning_train.md (GLCM d = 1, 0,4286 frente a 0,4205 y 0,4052;
+%         LBP (16, 2) 0,397 frente a 0,3869 y 0,3805); src/features.py (glcm_features, lbp_features)
+
+\subsection{Manchas}
+
+Las \textbf{regiones candidatas} son los píxeles amarillos, marrones u oscuros de la hoja
+(\cref{sec:color}). Se limpian con una apertura de $3\times3$ (Tema~3) y se descartan
+las componentes conexas de menos de 10 píxeles. De ellas se extraen siete descriptores de región
+del Tema~6:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item el número de regiones
+\item su área total, media y máxima, como fracción de la hoja para no depender del tamaño de la
+  foto
+\item su solidez media (área entre área de la envolvente convexa)
+\item su excentricidad media, la de la elipse con los mismos momentos de segundo orden
+\item su circularidad media, $4\pi A/P^2$.
+\end{itemize*}
+La \cref{fig:manchas} muestra el caso típico de seis enfermedades. Las regiones capturan bien la
+necrosis y las manchas marrones: la mediana de hoja cubierta es 0,211 en el tizón tardío y 0,077
+en el temprano. Apenas capturan la clorosis suave o el daño de la araña roja, con valores de
+0,001 a 0,004, del orden de las hojas sanas (0,001). Son evidencia visual de tono anómalo, no
+«dónde mira» el clasificador, que solo recibe estos siete números.
+% fuente: reports/memoria/manchas.json (medianas en train: late_blight 0,2111; early_blight 0,0774;
+%         leaf_mold 0,0039; spider_mites 0,0009; healthy 0,0007; casos centrales de la figura)
+% fuente: reports/memoria/manchas.json (casos centrales por enfermedad)
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth]{manchas_ejemplos}
+  \caption{Regiones candidatas (magenta) en el caso típico (mediana de área en regiones) de seis
+  enfermedades de \emph{train}: tizón tardío, tizón temprano, septoriosis, moho foliar, TYLCV y
+  araña roja. En las tres últimas, casi no aparecen.}\label{fig:manchas}
+\end{figure}
+
+\subsection{Calidad y nitidez}
+
+Las tres medidas de \textbf{calidad} (fracción de la imagen que ocupa la máscara, fracción del
+borde que toca y solidez de su mayor región) no describen la hoja, sino lo bien que la máscara
+encuadra una sola hoja. Solo deciden si se responde (\cref{sec:no-concluyente}).
+
+La \textbf{nitidez} es la varianza del laplaciano del gris dentro de la hoja, una medida clásica
+de enfoque \citep{pechpacheco2000diatom}, construida con el operador de segunda derivada del
+Tema~4 y la práctica~3. Tampoco se le da al clasificador: se calcula para vigilar si la forma de
+fotografiar distingue las clases por sí sola. Y la distingue: en \emph{train}, la mediana de las
+sanas es \num{20112} y la de las enfermedades va de 952 a \num{9311} (\cref{sec:p3}).
+% fuente: reports/features/features_train.md (medianas de nitidez por enfermedad; AUC 0,014);
+%         src/features.py (sharpness_feature: máscara erosionada 2 px)
+
+\section{Clasificación}\label{sec:clasificacion}
+
+\paragraph{Modelos.} Cada modelo es una tubería de dos pasos:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item una \textbf{estandarización}, $z_i=(x_i-\mu_i)/\sigma_i$, con media y desviación de
+  \emph{train}
+\item un clasificador.
+\end{itemize*}
+Estandarizar es necesario porque las escalas son muy distintas (fracciones de 0 a 1, $a^*$ en
+decenas) y kNN y la SVM dependen de distancias. En la validación cruzada se ajusta en cada pliegue
+de entrenamiento, para no filtrar información del de evaluación. Se comparan cinco clasificadores
+del Tema~7, con rejillas pequeñas (kNN y SVM también aparecen en la práctica~6):
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item kNN ($k\in\{3,5,7\}$)
+\item SVM lineal \citep{cortes1995support} ($C\in\{0{,}1;1;10\}$)
+\item SVM con núcleo RBF
+\item árbol de decisión (profundidad 3--7)
+\item \emph{random forest} (100 o 200 árboles).
+\end{itemize*}
+Todos se prueban con cinco grupos de características (color, textura, manchas, color + manchas y
+las 72 combinadas) y con los controles del sesgo de nitidez (\cref{sec:p3}).
+% fuente: src/training.py (get_models_and_grids, FEATURE_GROUPS, Pipeline StandardScaler)
+
+\paragraph{Elección.} Los hiperparámetros se eligen por validación cruzada de cinco pliegues
+agrupada por hoja, maximizando la \ba. El grupo y el modelo se eligen con \emph{val} con una regla
+fijada antes de mirar los resultados: gana la mayor BA y, si otro candidato queda a menos de
+0,005, el modelo más simple. Salió \textbf{A}: las 72 características con SVM lineal (BA de
+\emph{val} 0,959). La textura sola con el mismo SVM empataba (0,959) y perdió solo por el
+desempate alfabético entre grupos. Ese empate ya era una señal: la textura sola rendía igual que
+todo junto.
+% fuente: experiments/classification/exp2/summary.md (val BA combinadas+svm_lineal 0,9595;
+%         textura+svm_lineal 0,9595); docs/DECISIONS.md D025, D026, D030
+
+\paragraph{Por qué la solución es B.} Al analizar las características vi que la nitidez
+separaba las clases casi tan bien como la textura (\cref{sec:p3}). Por eso, antes de las pruebas
+externas, fijé variantes alternativas y me quedé con
+\textbf{B}: color + manchas, 50 características, con SVM lineal ($C=1$; BA de \emph{val} 0,946).%
+\footnote{También se fijó C: color + manchas sin la dispersión de $L^*$ ni la de $V$, con SVM RBF
+(BA de \emph{val} 0,953), y su versión lineal, para comprobar si esas dos medidas eran huella de
+la captura. C no se evaluó en el test interno; en PlantDoc no se distinguió de A ni de B
+(\cref{sec:p4}).}
+Elegí B por principio, no por un resultado externo: no usa la textura ni ninguna medida que
+dependa directamente de la nitidez, y sus coeficientes lineales se pueden explicar. El coste es
+una BA interna algo menor (\cref{sec:p2}).
+% fuente: experiments/classification/exp2/cv_parameters.json (color_manchas svm_lineal C = 1);
+%         summary.md (val 0,9459; C: 0,9527); docs/DECISIONS.md D030, D036
+
+\paragraph{La SVM lineal y sus contribuciones.} La SVM busca el hiperplano $\mathbf{w}^\top
+\mathbf{z}+b=0$ que separa las clases con el mayor margen. $C$ controla cuánto se toleran los
+puntos mal clasificados. La puntuación $f(\mathbf{z})=\mathbf{w}^\top\mathbf{z}+b$ es proporcional
+a la distancia al hiperplano: su signo decide la clase y su tamaño, la seguridad. No es una
+probabilidad, porque no está calibrada. Al ser lineal, la puntuación se descompone exactamente en
+contribuciones,
+\begin{equation*}
+f(\mathbf{z})-b=\sum_i w_i z_i ,
+\end{equation*}
+y cada término $w_iz_i$ dice cuánto empuja la característica $i$ hacia \clase{diseased} si es
+positivo, o hacia \clase{healthy} si es negativo. Es lo que muestra la herramienta de predicción
+(\cref{cap:implementacion}) y lo que permite analizar los fallos externos.
+
+\section{Regla de «no concluyente»}\label{sec:no-concluyente}
+
+Un clasificador siempre responde. Si la imagen no se parece a las de entrenamiento (varias hojas,
+una hoja que llena el encuadre, una máscara rota), su respuesta no significa nada. La regla de
+«no concluyente» comprueba que la máscara se parece a las de PlantVillage: se abstiene si está
+vacía o si alguna de sus tres medidas de calidad cae fuera del intervalo entre los percentiles
+0,5 y 99,5 de \emph{train} y \emph{val} (\cref{tab:no-concluyente}). En PlantVillage marca el
+2,3\,\% de las imágenes. Los rangos se fijaron antes de procesar PlantDoc y no se tocaron
+después.
+% fuente: configs/external.json (inconclusive.ranges; reference_flag_rate_pct: any 2,29 %,
+%         n = 1702); docs/DECISIONS.md D031, D035
+
+% fuente: configs/external.json (inconclusive.ranges y reference_flag_rate_pct)
+\begin{table}[H]\centering\small
+\caption{Rangos de la regla de «no concluyente» (percentiles 0,5 y 99,5 de \emph{train} + \emph{val}, \num{1702} imágenes) y fracción de PlantVillage que marca cada uno.}\label{tab:no-concluyente}
+\begin{tabular}{@{}lcS[table-format=1.1]@{}}\toprule
+Medida de la máscara & Rango aceptado & {Marca en PlantVillage (\%)} \\\midrule
+Fracción de la imagen ocupada & $[0{,}180;\ 0{,}616]$ & 1.1 \\
+Fracción del borde que toca & $[0;\ 0{,}213]$ & 0.5 \\
+Solidez & $[0{,}593;\ 0{,}961]$ & 1.1 \\\midrule
+Cualquiera, o máscara vacía & & 2.3 \\\bottomrule
+\end{tabular}
+\end{table}
+
+Los percentiles son amplios a propósito: con los percentiles 1 y 99 de \emph{train}, al revisar
+las imágenes vi que solo se marcaban hojas enfermas cuya forma irregular es el propio síntoma. Por
+eso la regla no se aplica a las métricas internas de PlantVillage, sino a la herramienta y a las
+pruebas externas. Es un detector de condiciones de captura, no de enfermedad: dice cuándo el
+sistema sale de las condiciones de la \cref{tab:condiciones}.
+% fuente: docs/DECISIONS.md D021 (reglas p1/p99 de train solo marcaban enfermas); D031

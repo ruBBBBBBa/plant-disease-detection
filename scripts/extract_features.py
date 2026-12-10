@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     for path in (args.metadata, args.seg_config, args.config):
         if not path.is_file():
-            sys.exit(f"Error: falta {path}. Ver docs/tasks/T02, T03 y T04 para generarlo.")
+            sys.exit(f"Error: falta {path}. Ver docs/proceso/tareas/T02, T03 y T04 para generarlo.")
     seg_config = json.loads(args.seg_config.read_text(encoding="utf-8"))
     config = json.loads(args.config.read_text(encoding="utf-8"))
     rows = select_rows(pd.read_csv(args.metadata, keep_default_na=False), args)

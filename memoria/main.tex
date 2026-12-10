@@ -1,0 +1,150 @@
+% =====================================================================
+%  Memoria del proyecto — Introducción a la Visión por Computador
+%  Compilar:  latexmk -pdf main.tex      (o pdfLaTeX + BibTeX en Overleaf)
+% =====================================================================
+\documentclass[a4paper,11pt,oneside,parskip=half,headings=standardclasses,
+  numbers=noenddot,listof=totoc,bibliography=totoc]{scrreprt}
+
+% --- Idioma y tipografía --------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{babel}
+\babelprovide[import,main]{spanish}   % idioma desde el fichero .ini (sin atajos activos)
+\addto\captionsspanish{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% --- Página ----------------------------------------------------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.7cm,right=2.7cm]{geometry}
+\usepackage[automark,headsepline]{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\clearpairofpagestyles
+\ihead{\small\leftmark}\ohead{\small\pagemark}
+\RedeclareSectionCommand[beforeskip=0pt,afterskip=1.2\baselineskip]{chapter}
+\setkomafont{disposition}{\normalfont\bfseries\color{verdehoja}}
+
+% --- Colores ---------------------------------------------------------
+\usepackage{xcolor}
+\definecolor{verdehoja}{HTML}{2F6B2F}
+\definecolor{ambar}{HTML}{9A5B00}
+\definecolor{grisfondo}{HTML}{F4F5F1}
+
+% --- Tablas, números y figuras --------------------------------------
+\usepackage{booktabs,tabularx,multirow,longtable}
+\usepackage[locale=FR,group-minimum-digits=4]{siunitx} % coma decimal: \num{0.977} -> 0,977
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage[font=small,labelfont=bf,format=hang]{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[inline]{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% --- Diagramas -------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
+
+% --- Código ----------------------------------------------------------
+\usepackage{listings}
+\lstdefinestyle{py}{language=Python,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{verdehoja}\bfseries,commentstyle=\color{gray}\itshape,
+  stringstyle=\color{ambar},numbers=left,numberstyle=\tiny\color{gray},
+  frame=single,rulecolor=\color{gray!40},backgroundcolor=\color{grisfondo},
+  breaklines=true,showstringspaces=false,columns=fullflexible,
+  literate={á}{{\'a}}1{é}{{\'e}}1{í}{{\'i}}1{ó}{{\'o}}1{ú}{{\'u}}1{ñ}{{\~n}}1
+           {Á}{{\'A}}1{É}{{\'E}}1{Í}{{\'I}}1{Ó}{{\'O}}1{Ú}{{\'U}}1{«}{{\guillemotleft}}1
+           {»}{{\guillemotright}}1{·}{{$\cdot$}}1{≥}{{$\geq$}}1{≤}{{$\leq$}}1{−}{{-}}1
+           {×}{{$\times$}}1{→}{{$\to$}}1{°}{{$^\circ$}}1}
+\lstset{style=py}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\lstlistlistingname}{Índice de fragmentos de código}
+
+% --- Matemáticas y referencias --------------------------------------
+\usepackage{amsmath,amssymb}
+% biblatex + biber: bibliografía en español («y», «En»); natbib=true mantiene \citep y \citet.
+\usepackage[backend=biber,style=numeric-comp,sorting=none,natbib=true,
+  maxbibnames=10,giveninits=true,language=spanish]{biblatex}
+\addbibresource{referencias.bib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[spanish,noabbrev]{cleveref}
+\crefname{lstlisting}{código}{códigos}
+\crefname{table}{tabla}{tablas}\Crefname{table}{Tabla}{Tablas}
+
+% --- Macros del proyecto --------------------------------------------
+\newcommand{\clase}[1]{\texttt{#1}}            % healthy / diseased
+\newcommand{\feat}[1]{\texttt{\detokenize{#1}}} % nombre de característica
+\newcommand{\ba}{\textit{balanced accuracy}}
+% Recuadro de borrador: lo que falta por escribir en cada sección.
+% Para la versión final basta con dejarla vacía: \renewcommand{\pendiente}[1]{}
+% \parfillskip a 0 dentro del grupo: con parskip=half, KOMA deja 1 em libre al final de cada
+% párrafo y un recuadro a todo el ancho se saldría del margen esos 10,95 pt.
+\newcommand{\pendiente}[1]{\par{\setlength{\parfillskip}{0pt}\noindent\setlength{\fboxsep}{5pt}%
+  \colorbox{ambar!10}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
+  \small\color{ambar!80!black}\textbf{Pendiente.} #1\end{minipage}}\par}}
+
+% Recuadro verde para la única afirmación destacada de la memoria (límite de validez).
+\newcommand{\destacado}[1]{\par{\setlength{\parfillskip}{0pt}\noindent\setlength{\fboxsep}{6pt}%
+  \colorbox{verdehoja!8}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\par}}
+
+% --- Datos de portada ------------------------------------------------
+\newcommand{\titulo}{Detección de hojas de tomate sanas y enfermas\\ con visión por computador clásica}
+\newcommand{\autor}{Rubén García Saiz}
+\newcommand{\asignatura}{Introducción a la Visión por Computador}
+\newcommand{\profesor}{Dr.\ Alberto Tellaeche Iglesias}
+\newcommand{\grado}{\begin{tabular}[t]{@{}l@{}}Doble Grado en Ciencia de Datos e Inteligencia Artificial\\+ Ingeniería Informática\end{tabular}}
+\newcommand{\fecha}{Diciembre de 2026}
+\newcommand{\repo}{\url{https://github.com/ruBBBBBBa/plant-disease-detection}}
+
+\begin{document}
+
+% =====================================================================
+\pagenumbering{alph}% la portada no comparte el ancla «page.1» de hyperref con el resumen
+\begin{titlepage}
+  \centering
+  {\large\textsc{Universidad de Deusto}\par}
+  {\normalsize Facultad de Ingeniería\par}
+  \vspace{0.6cm}{\color{verdehoja}\rule{\linewidth}{1.2pt}}\par
+  \vspace{2.8cm}
+  {\normalsize\asignatura\par}
+  \vspace{0.8cm}
+  {\LARGE\bfseries\color{verdehoja}\titulo\par}
+  \vspace{0.8cm}
+  {\large Memoria del proyecto\par}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Autor:}      & \autor \\
+    \textbf{Titulación:} & \grado \\
+    \textbf{Profesor:}   & \profesor \\
+    \textbf{Código:}     & \small\repo \\
+  \end{tabular}
+  \par\vspace{1.4cm}
+  {\color{verdehoja}\rule{\linewidth}{1.2pt}}\par\vspace{0.3cm}
+  {\large\fecha\par}
+\end{titlepage}
+
+% =====================================================================
+\pagenumbering{roman}
+\addchap{Resumen}
+\input{capitulos/00_resumen}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{capitulos/01_introduccion}
+\input{capitulos/02_datos_metodologia}
+\input{capitulos/03_estrategia}
+\input{capitulos/04_implementacion}
+\input{capitulos/05_pruebas_resultados}
+\input{capitulos/06_discusion}
+\input{capitulos/07_conclusiones}
+
+\printbibliography[heading=bibintoc]
+
+\appendix
+\crefalias{chapter}{appendix}% sin esto, \cref llama «capítulo A» a los anexos
+\input{anexos/A_caracteristicas}
+\input{anexos/B_ejecucion}
+
+\end{document}

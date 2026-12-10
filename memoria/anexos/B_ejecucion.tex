@@ -1,0 +1,47 @@
+\chapter{Ejecución del proyecto}\label{anx:ejecucion}
+
+Todas las órdenes se lanzan desde la raíz del repositorio. Cada script documenta sus opciones con
+\texttt{--help}.
+
+\paragraph{Instalación.} Requiere Python 3.10 o superior.
+\begin{lstlisting}[language=bash,numbers=none]
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+pytest                                    # pruebas con datos sintéticos
+\end{lstlisting}
+
+\paragraph{Datos.} No se versionan (instrucciones completas en \nolinkurl{data/README.md}).
+PlantVillage y PlantDoc se descargan parcialmente con \texttt{git sparse-checkout}, solo las
+carpetas de tomate:
+\begin{lstlisting}[language=bash,numbers=none]
+git clone --filter=blob:none --no-checkout --depth 1 \
+  https://github.com/spMohanty/PlantVillage-Dataset.git data/raw/plantvillage
+git -C data/raw/plantvillage sparse-checkout set --no-cone \
+  '/raw/color/Tomato___*/' '/raw/segmented/Tomato___*/' '/leaf-map.json' ...
+git -C data/raw/plantvillage checkout
+\end{lstlisting}
+PlantDoc se descarga igual, con las carpetas \texttt{Tomato*}. El conjunto de Taiwán se descarga a
+mano desde su DOI y se descomprime en \nolinkurl{data/raw/taiwan/}. Las fotos propias van en
+\nolinkurl{data/raw/own/}, con sus anotaciones en \nolinkurl{data/annotations/}.
+
+\paragraph{Orden de ejecución.} La \cref{tab:ejecucion} resume qué script produce cada resultado
+de la memoria. Las evaluaciones marcadas con $^*$ son de ejecución única: exigen el
+\emph{commit} congelado y se niegan a repetirse si ya existe su registro. Los informes y figuras
+se regeneran a partir de las predicciones guardadas, sin volver a predecir.
+
+\begin{table}[H]\centering\small
+\caption{Scripts por paso (en \nolinkurl{scripts/}) y resultado que generan.}\label{tab:ejecucion}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{0.42\linewidth}X@{}}\toprule
+Script y opciones & Resultado \\\midrule
+\texttt{audit\_dataset.py --source plantvillage} & Auditoría de cada fuente (\nolinkurl{reports/audit/}) \\
+\texttt{prepare\_dataset.py}, \texttt{prepare\_taiwan.py} & Manifiesto, particiones y subconjunto (\cref{cap:datos}) \\
+\texttt{tune\_segmentation.py}, \texttt{evaluate\_segmentation.py --split val} & Ajuste y comparación de la segmentación (P1) \\
+\texttt{tune\_features.py}, \texttt{extract\_features.py --subset-only} & Umbrales y características (\cref{sec:caracteristicas}) \\
+\texttt{train\_classifiers.py}, \texttt{eval\_test.py}$^*$, \texttt{report\_classification.py} & Modelos, test interno y controles (P2, P3) \\
+\texttt{eval\_external.py}$^*$, \texttt{report\_external.py} & PlantDoc (P4) \\
+\texttt{eval\_own.py}$^*$, \texttt{report\_own.py} & Fotos propias (P5) \\
+\texttt{eval\_external.py --source taiwan}$^*$, \texttt{report\_taiwan.py} & Taiwán (P6) \\
+\texttt{predict.py --image foto.jpg} & Predicción de una foto (\cref{sec:prediccion}) \\
+\texttt{make\_memoria\_figures.py} & Figuras y cifras de esta memoria \\\bottomrule
+\end{tabularx}
+\end{table}

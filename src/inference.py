@@ -4,13 +4,13 @@ Encadena lo ya congelado en fases anteriores, sin ajustar nada nuevo:
 
 1. normalización de T06 (lado mayor a 256 px);
 2. segmentación: K-means de T03 (modo automático) o GrabCut inicializado con un rectángulo
-   (modo ROI, práctica de segmentación);
+   (modo ROI, práctica 4);
 3. «no concluyente» de T06 (D031/D035): máscara vacía o calidad fuera de los rangos de PlantVillage;
 4. características ``v1`` (T04) y modelo ``exp2`` (T05) de la variante (B por defecto, D036).
 
 Como B es un SVM **lineal** sobre características estandarizadas, su puntuación de decisión se
 descompone exactamente en una suma de contribuciones por característica (``linear_contributions``).
-La puntuación **no es una probabilidad** (regla 8 de ``AGENTS.md``).
+La puntuación **no es una probabilidad**: no está calibrada.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ def crop_roi(
 def segment_roi(crop_bgr: np.ndarray, inner: tuple[int, int, int, int], seg_config: dict):
     """GrabCut inicializado con el rectángulo ``inner`` y después el postprocesado de T03.
 
-    Técnica: GrabCut (práctica de segmentación): fuera del rectángulo es «fondo seguro», dentro
+    Técnica: GrabCut (práctica 4): fuera del rectángulo es «fondo seguro», dentro
     «probable hoja»; los modelos de color (mezclas de gaussianas) y el corte de grafo deciden.
     Se deja al menos 1 px de fondo seguro en cada lado: si la ROI llega al borde del recorte,
     GrabCut no tendría píxeles con los que modelar el fondo.

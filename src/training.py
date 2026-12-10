@@ -2,7 +2,7 @@
 
 - CV: StratifiedGroupKFold por leaf_group_id (sin fuga entre hojas).
 - Escalado: siempre dentro de Pipeline (StandardScaler + modelo).
-- Hiperparámetros: rejillas pequeñas y justificadas (Tema 6).
+- Hiperparámetros: rejillas pequeñas y justificadas (Tema 7 y práctica 6).
 - Métricas: confusion matrix, precision/recall/F1, accuracy, balanced accuracy,
   ROC-AUC, recall diseased, IC 95% bootstrap agrupado por hoja.
 - control_nitidez no es candidato a mejor modelo.
@@ -111,7 +111,7 @@ CANDIDATE_GROUPS = [
 def get_models_and_grids(seed: int = 42) -> dict[str, tuple[Any, dict]]:
     """Devuelve {nombre: (estimador_base, grid_params)}.
 
-    Todas las rejillas son pequeñas y están justificadas por el temario (Tema 6).
+    Todas las rejillas son pequeñas y están justificadas por el temario (Tema 7 y práctica 6).
     """
     return {
         "knn": (

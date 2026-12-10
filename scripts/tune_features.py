@@ -3,7 +3,7 @@
 Protocolo de T04: aquí no se lee ``val`` ni ``test``. Con las imágenes ``train`` del subconjunto:
 
 1. Variante de máscara frente a sombras (D019): (a) tal cual, (b) erosionada, (c) sin sombra
-   conectada al borde. Criterio fijado de antemano (``docs/tasks/T04-caracteristicas.md``):
+   conectada al borde. Criterio fijado de antemano (``docs/proceso/tareas/T04-caracteristicas.md``):
    AUC de la fracción de píxeles oscuros (V < 60) entre sanas y late/early blight.
 2. Umbrales de tonos anómalos a partir de los píxeles de las hojas **sanas**.
 3. Rangos de los histogramas de a* y b* (p1–p99 de los píxeles de hoja).
@@ -300,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     for path in (args.metadata, args.seg_config):
         if not path.is_file():
-            sys.exit(f"Error: falta {path.name}. Ver docs/tasks/T02 y T03 para regenerarlo.")
+            sys.exit(f"Error: falta {path.name}. Ver docs/proceso/tareas/T02 y T03.")
     rows, samples = load_train(args)
     print(f"train: {len(rows)} imágenes")
     args.reports.mkdir(parents=True, exist_ok=True)
@@ -348,7 +348,8 @@ def main(argv: list[str] | None = None) -> int:
         "",
         "## Variantes de máscara frente a sombras (D019)",
         "",
-        "Criterio fijado de antemano (`docs/tasks/T04-caracteristicas.md`): AUC de la fracción de "
+        "Criterio fijado de antemano (`docs/proceso/tareas/T04-caracteristicas.md`): "
+        "AUC de la fracción de "
         "píxeles oscuros (V < 60) entre sanas y late/early blight; desempate por simplicidad salvo "
         f"mejora ≥ {TIE_MARGIN}. `dark_px_removed_blight`: fracción media de píxeles oscuros de "
         "la máscara (a) que la variante quita en hojas de blight (pérdida de lesión). Las "

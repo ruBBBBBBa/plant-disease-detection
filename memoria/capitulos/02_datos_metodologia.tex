@@ -1,0 +1,190 @@
+% =====================================================================
+% Capítulo 2 — Datos y metodología experimental. Presupuesto: 2,5 páginas
+% =====================================================================
+\chapter{Datos y metodología experimental}\label{cap:datos}
+
+\section{Conjuntos de datos y etiquetas}\label{sec:datasets}
+
+Se usan cuatro fuentes (\cref{tab:datasets}). Con PlantVillage se entrena y se ajusta. Las
+otras tres, capturadas en condiciones distintas, sirven como prueba externa.
+
+% fuente: reports/audit/plantvillage/summary.md (18160 ficheros, 256x256, 1591 sanas);
+%         experiments/external/plantdoc_v1/summary.md (743: 63 sanas, 680 enfermas);
+%         experiments/own/v1/summary.md (30 fotos, 97 folíolos, 10 hojas, residuo en todas);
+%         reports/data/taiwan_summary.md (622: 106 sanas) y experiments/external/taiwan_v1/summary.md
+%         (396 de 622 con fondo complejo). 18160 - 1591 = 16569; 622 - 106 = 516.
+\begin{table}[H]\centering\small
+\caption{Conjuntos de datos. Entre paréntesis, imágenes sanas / enfermas.}\label{tab:datasets}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{0.2\linewidth}>{\raggedright}p{0.16\linewidth}X>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}\toprule
+Conjunto & Imágenes & Condiciones de captura & Uso \\\midrule
+PlantVillage, tomate \citep{hughes2015plantvillage} & \num{18160} (\num{1591} / \num{16569}) & Laboratorio: una hoja suelta, centrada, sobre fondo gris uniforme; \qtyproduct{256x256}{px} & Entrenar, validar y test interno \\
+PlantDoc, tomate \citep{singh2020plantdoc} & 743 (63 / 680) & Imágenes de internet tomadas en campo: plantas enteras, varias hojas, fondos complejos & Test externo \\
+Fotos propias & 97 folíolos sanos en 30 fotos & Móvil; 10 hojas de una planta sobre tres fondos; tienen un poco de residuo por un tratamiento con pesticidas & Test externo \\
+Taiwán \citep{chang2020tomato} & 622 (106 / 516) & Hojas recortadas; 396 con fondo complejo según una anotación propia hecha a ciegas & Test externo \\\bottomrule
+\end{tabularx}
+\end{table}
+
+El problema es binario, pero las carpetas de PlantVillage son diez clases. La traducción a
+\clase{healthy} / \clase{diseased} se hace con una tabla que las clasifica solamente como sanas o enfermas
+(\nolinkurl{configs/label_mapping.csv}). Cada imagen también conserva su enfermedad
+(\cref{tab:clases}), que el clasificador no ve pero sirve para analizar los errores.
+
+% fuente: reports/data/split_summary.md (distribución original y usada por split, columna total)
+\begin{table}[H]\centering\small
+\caption{Clases de tomate de PlantVillage. Todas son \clase{diseased} salvo la sana. «Usadas»: imágenes que entran en las particiones (\cref{sec:fugas}).}\label{tab:clases}
+\begin{tabular}{@{}lS[table-format=4.0]S[table-format=4.0]@{\qquad}lS[table-format=4.0]S[table-format=4.0]@{}}\toprule
+Clase & {Imágenes} & {Usadas} & Clase & {Imágenes} & {Usadas} \\\midrule
+sana              & 1591 & 999  & septoriosis            & 1771 & 1000 \\
+mancha bacteriana & 2127 & 2127 & araña roja             & 1676 & 1676 \\
+tizón temprano    & 1000 & 999  & mancha diana           & 1404 & 1404 \\
+tizón tardío      & 1909 & 920  & rizado amarillo (TYLCV) & 5357 & 2738 \\
+moho foliar       & 952  & 952  & virus del mosaico      & 373  & 0 \\\midrule
+\multicolumn{3}{@{}l}{Total: \num{18160} imágenes, \num{12815} usadas} & & & \\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Fugas de datos y particiones agrupadas por hoja}\label{sec:fugas}
+
+Hay \emph{fuga de datos} cuando el modelo, al entrenarse, ve información de las imágenes con las
+que luego se le evalúa: la métrica sale más alta de lo que sería con imágenes nuevas, un error
+muy frecuente en \emph{Machine Learning} \citep{kapoor2023leakage}. Existe un riesgo concreto en PlantVillage; cada hoja física
+se fotografió entre tres y cuatro veces (mediana, 4; \cref{fig:particiones}b).
+% fuente: reports/audit/plantvillage/summary.md (imgs_per_leaf_min 3, mediana 4, máx. 4)
+Si las imágenes se reparten al azar, fotos de la misma hoja acaban en entrenamiento y en test, y el
+test premia reconocer la hoja, no detectar la enfermedad. Por eso no se reparte imagen a imagen, sino hoja a hoja (\texttt{leaf\_group\_id}): si una hoja está en
+entrenamiento, ninguna de sus fotos puede aparecer en validación ni en test.
+
+\paragraph{Identificar la hoja.} PlantVillage publica un mapa de imágenes a hojas que cubre el
+62,8\,\% del conjunto. Las \num{1404} imágenes de mancha diana no aparecen en el mapa con su
+nombre: las recuperé emparejando su numeración con la del mapa y comprobé a ojo que cada grupo es
+la misma hoja (\cref{fig:particiones}b). Las \num{5345} imágenes restantes (29,4\,\%),
+entre ellas todo el virus del mosaico, se excluyen: asignarles una hoja inventada crearía
+justo la fuga que se quiere evitar.
+% fuente: reports/audit/plantvillage/summary.md (with_leaf_id 11411/18160 = 62,8 %);
+%         reports/data/split_summary.md (Target_Spot 1404 1:1; no_leaf_id 5345/18160 = 29,4 %)
+
+\paragraph{Duplicados.} Las imágenes casi idénticas se asignan a la misma hoja. Se detectan con
+el \emph{difference hash} (dHash), una técnica no vista en clase: la imagen se reduce a
+$9\times8$ píxeles en gris y cada píxel se compara con su vecino, lo que da una huella de
+64 bits que apenas cambia al recomprimir la imagen o alterar ligeramente el brillo. Dos imágenes
+a distancia de Hamming $\le 2$ se tratan como la misma. Descarté el umbral 4 porque juntaba hojas
+distintas: 14 grupos mezclaban enfermedades.
+% fuente: src/manifest.py (dhash, también duplicados exactos por SHA-1); docs/DECISIONS.md D012
+%         (con umbral 4, 14 grupos mezclaban enfermedades); split_summary.md (0 pares entre splits)
+
+\paragraph{Particiones.} Las \num{3205} hojas se reparten 70/15/15 en \emph{train},
+\emph{val} y test, estratificando por enfermedad y con semilla fija (42). Un script comprueba
+después que ninguna hoja, imagen ni casi duplicado aparece en dos particiones
+(\cref{fig:particiones}a).
+% fuente: reports/data/split_summary.md (3205 grupos; train 8987/2248, val 1928/482,
+%         test 1900/475; check_leakage sin problemas)
+
+% fuente: reports/data/split_summary.md (todas las cifras del diagrama; subconjunto in_subset)
+\begin{figure}[H]\centering
+\begin{subfigure}[b]{0.56\linewidth}\centering
+\begin{tikzpicture}[node distance=4.5mm,
+  b/.style={draw=verdehoja,thick,rounded corners=2pt,align=center,font=\footnotesize,
+            inner sep=3pt,minimum height=7mm},
+  ex/.style={b,draw=ambar,fill=ambar!8},
+  s/.style={b,minimum width=17mm},
+  lab/.style={font=\scriptsize,align=left,text=black!70},
+  >={Stealth[length=2mm]}]
+  \node[b,minimum width=52mm] (pv) {PlantVillage, tomate: \num{18160} imágenes};
+  \node[b,below=7mm of pv,minimum width=52mm] (used) {\num{12815} imágenes · \num{3205} hojas};
+  \node[ex,right=3mm of used,text width=14mm] (exc) {\num{5345}\\sin hoja};
+  \node[s,below=8mm of used] (va) {val\\\num{1928}};
+  \node[s,left=2mm of va] (tr) {train\\\num{8987}};
+  \node[s,right=2mm of va] (te) {test\\\num{1900}};
+  \node[s,below=7mm of tr,fill=verdehoja!10] (trs) {\num{1406}};
+  \node[s,below=7mm of va,fill=verdehoja!10] (vas) {296};
+  \node[s,below=7mm of te,fill=verdehoja!10] (tes) {296};
+  \draw[->] (pv) -- node[lab,right]{hoja conocida} (used);
+  \draw[->,ambar] (pv.south east) ++(-3mm,0) |- (exc.north);
+  \draw[->] (used) -- (va);
+  \draw[->] (used.south west) ++(4mm,0) -- (tr.north);
+  \draw[->] (used.south east) ++(-4mm,0) -- (te.north);
+  \foreach \a/\b in {tr/trs,va/vas,te/tes} \draw[->] (\a) -- (\b);
+  \node[lab,below=0.5mm of vas] {subconjunto equilibrado: \num{999} sanas + \num{999} enfermas};
+\end{tikzpicture}
+\caption{Particiones de PlantVillage}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.4\linewidth}\centering
+  \includegraphics[width=\linewidth]{misma_hoja}% copia de reports/data/target_spot_leaves.jpg
+  \caption{Cada fila, la misma hoja}
+\end{subfigure}
+\caption{(a) De las imágenes de PlantVillage a las particiones sin fuga (70/15/15 por hoja); en
+verde, el subconjunto equilibrado con el que se entrena y se mide. (b) Tres hojas de mancha diana fotografiadas cuatro
+veces cada una: separarlas entre particiones sería una fuga.}\label{fig:particiones}
+\end{figure}
+
+\section{Protocolo y métricas}\label{sec:protocolo}
+
+\paragraph{Subconjunto equilibrado.} Entre las imágenes usadas hay \num{999} sanas frente a
+\num{11816} enfermas, una proporción de casi 1:12.
+% fuente: reports/data/split_summary.md; 12815 - 999 = 11816; 11816/999 = 11,8
+Las sanas son el recurso escaso, así que se usan todas y, en cada partición, se añade el mismo
+número de enfermas, repartidas a partes iguales entre las ocho enfermedades y tomando hojas
+completas. Resultan \num{999} + \num{999} imágenes: \num{1406} en \emph{train}, 296 en \emph{val}
+y 296 en test (\cref{fig:particiones}a). Con este subconjunto se entrena y se obtienen las
+métricas principales. El test completo (\num{1900} imágenes) solo se usa para el análisis por
+enfermedad, que necesita más ejemplos de cada una.
+% fuente: reports/data/split_summary.md (in_subset); docs/DECISIONS.md D007 y D014
+
+\paragraph{Qué se decide con cada partición.} Cada subconjunto tiene un único papel. Con
+\emph{train} se ajusta todo: umbrales de color, parámetros de segmentación, escalado e
+hiperparámetros, estos últimos mediante validación cruzada de cinco pliegues agrupada por hoja.
+Con \emph{val} se elige entre métodos y modelos. El \emph{test} se evalúa al final, con el código
+congelado y el commit registrado, para medir el sistema sin que haya influido en ninguna
+decisión. Solo tuve que repetir esa evaluación una vez, y lo dejé documentado: la primera tenía un
+error en el cálculo de los intervalos y en el tratamiento de las máscaras vacías, así que la
+invalidé y volví a evaluar con los modelos y la elección ya fijados. Las pruebas externas siguen
+una regla aún más
+estricta: sus hipótesis se escribieron antes de procesar ninguna imagen y se evaluaron una sola vez.
+% fuente: docs/DECISIONS.md (protocolo; «Repetición excepcional» de exp1);
+%         configs/classification.json (cv_folds = 5)
+
+\paragraph{Métricas.} Con clases desequilibradas, la exactitud (\emph{accuracy}) engaña. En el test completo, un
+clasificador que dijera siempre \clase{diseased} acertaría el 92,2\,\% sin distinguir nada.
+% fuente: reports/data/split_summary.md (test: 148 sanas, 1752 enfermas); 1752/1900 = 92,2 %
+La métrica principal es la \ba{} (BA), la media de los aciertos en cada clase:
+\begin{equation*}
+\mathrm{BA} = \tfrac{1}{2}\left(\frac{\mathrm{VN}}{\mathrm{VN}+\mathrm{FP}} +
+\frac{\mathrm{VP}}{\mathrm{VP}+\mathrm{FN}}\right),
+\end{equation*}
+donde la clase positiva es \clase{diseased}. Clasificar siempre la misma clase da
+$\mathrm{BA}=0{,}5$. Otras métricas que se utilizan son:
+\begin{itemize}
+\item El \emph{recall} de \clase{diseased}, porque dejar pasar una hoja enferma es el error más caro.
+\item La matriz de confusión, que muestra qué tipo de error se comete.
+\item El área bajo la curva ROC, calculada con la puntuación del SVM, que ordena las imágenes
+  pero no es una probabilidad.
+\end{itemize}
+% fuente: docs/DECISIONS.md D029
+
+\paragraph{Intervalos de confianza.} Una métrica calculada sobre un test concreto es solo una
+estimación: con otras imágenes saldría un valor algo distinto. Para medir cuánto puede variar,
+cada métrica se acompaña de un intervalo de confianza del 95\,\% obtenido por \emph{bootstrap}.
+La idea es simular muchos tests alternativos a partir del que tenemos: se construye un test nuevo
+sacando elementos al azar con reemplazo (algunos se repiten y otros no aparecen), se recalcula la
+métrica y se repite el proceso \num{1000} veces (semilla 42). El intervalo va del percentil 2,5 al
+97,5 de esos \num{1000} valores.
+
+Lo que se remuestrea son hojas, no imágenes. Las tres o cuatro fotos de una misma hoja se parecen
+mucho entre sí, así que no aportan tres o cuatro datos independientes. Si se sortearan las
+imágenes por separado, el método creería tener más información de la que hay y daría intervalos
+más estrechos, es decir, una seguridad que los datos no justifican. Al sortear hojas enteras, cada
+hoja entra o sale del remuestreo con todas sus fotos.
+% fuente: configs/classification.json (bootstrap: 1000 remuestreos, semilla 42);
+%         docs/DECISIONS.md (bootstrap agrupado por hoja, con multiplicidad)
+% fuente: src/training.py (bootstrap_ci_grouped: n_bootstrap=1000, seed=42, percentiles 2,5/97,5)
+
+\paragraph{Dos lecturas en las pruebas externas.} En las imágenes externas el sistema puede
+abstenerse y responder «no concluyente» (\cref{sec:no-concluyente}). Por eso cada resultado
+externo se da de dos formas:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item en la lectura \textbf{«todas»}, cada no concluyente cuenta como error
+\item en la lectura \textbf{«solo concluyentes»}, se excluyen y se informa de la
+  \textbf{cobertura}, la fracción de imágenes que el sistema llega a clasificar.
+\end{itemize*}
+Ninguna basta sola: la primera castiga abstenerse y la segunda lo premia en los casos
+difíciles.

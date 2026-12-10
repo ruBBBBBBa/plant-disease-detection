@@ -1,0 +1,272 @@
+% =====================================================================
+% Capítulo 5 — Requisito 4: plan de pruebas, ejemplos, resultados y
+% comentarios.                                    Presupuesto: 7 páginas
+% =====================================================================
+\chapter{Plan de pruebas y resultados}\label{cap:pruebas}
+
+\section{Plan de pruebas}
+
+Las pruebas van de dentro afuera (\cref{tab:plan}). P1 y P2 eligen la segmentación y el
+clasificador con PlantVillage. P3 comprueba qué ha aprendido el clasificador. P4--P6 lo llevan a
+imágenes que nunca vio. Cada prueba usa el protocolo del \cref{sec:protocolo}: se ajusta con
+\emph{train}, se elige con \emph{val} y se evalúa una vez.
+
+\begin{table}[H]\centering\small
+\caption{Plan de pruebas. Las hipótesis de las pruebas externas se fijaron antes de procesar sus imágenes.}\label{tab:plan}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright}p{0.27\linewidth}>{\raggedright}p{0.2\linewidth}X@{}}\toprule
+Prueba & Pregunta & Datos & Métrica \\\midrule
+P1 Segmentación & ¿Qué método conserva la hoja y sus lesiones? & PlantVillage: \emph{val}; test & IoU, cobertura no verde \\
+P2 Clasificación & ¿Qué características y modelo? & PlantVillage: CV, \emph{val}; test & \ba{}, recall, IC \\
+P3 Controles & ¿Clasifica síntomas o forma de fotografiar? & PlantVillage: test & \ba{} solo con nitidez y con textura suavizada \\
+P4 PlantDoc & ¿Funciona con fotos de campo? (H1--H3) & 743 imágenes & Cobertura, \ba{} \\
+P5 Fotos propias & ¿Influyen el fondo y el modo? (H4--H6) & 97 folíolos sanos & Tasa de fallo \\
+P6 Taiwán & ¿Influye el tipo de imagen? ¿Ayuda normalizar el color? (H7--H9) & 622 imágenes & Cobertura, \ba{} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{P1: segmentación}\label{sec:p1}
+
+% fuente: experiments/segmentation/val/summary.md (con postprocesado; por binary_label, por
+%         enfermedad, percentil 10 y tiempos); experiments/segmentation/test/summary.md
+K-means tiene el mejor IoU y es el único que conserva la necrosis oscura del tizón tardío
+(\cref{tab:seg}). No gana en todo: en hojas sanas Otsu se ajusta mejor (IoU 0,962 frente a
+0,933), y el umbral de verde, que tras ajustarse incluye los amarillos, cubre más píxeles no
+verdes en 5 de las 8 enfermedades. 
+
+La elección del K-means se debe a que no falla donde los demás fallan del todo: en
+el 10\,\% peor del tizón tardío conserva el 65\,\% de los píxeles no verdes, frente al 23\,\% del
+umbral de verde (\cref{fig:seg-ejemplos}). En el test, evaluado una sola vez, mantiene un IoU de
+0,932 y una cobertura no verde en enfermas de 0,768.
+
+% fuente: experiments/segmentation/val/summary.md (filas con postprocess = True)
+\begin{table}[H]\centering\small
+\caption{Segmentación en validación (296 imágenes, con postprocesado). Cobertura: fracción de los píxeles no verdes de la referencia que conserva el método.}\label{tab:seg}
+\begin{tabular}{@{}lS[table-format=1.3]S[table-format=1.3]S[table-format=1.3]S[table-format=1.3]S[table-format=3.1]@{}}\toprule
+ & \multicolumn{2}{c}{IoU} & \multicolumn{2}{c}{Cobertura no verde} & \\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Método & {Todas} & {Enfermas} & {Enfermas} & {Tizón tardío} & {ms/imagen} \\\midrule
+GrabCut & 0.910 & 0.898 & 0.622 & 0.438 & 179.3 \\
+Watershed & 0.924 & 0.912 & 0.570 & 0.446 & 2.8 \\
+Umbral HSV de verde & 0.927 & 0.933 & 0.754 & 0.635 & 1.2 \\
+Otsu & 0.940 & 0.919 & 0.511 & 0.323 & 1.4 \\
+\textbf{K-means $(a^*,b^*)$} & \bfseries 0.943 & \bfseries 0.954 & \bfseries 0.762 & \bfseries 0.892 & 18.0 \\\bottomrule
+\end{tabular}
+\end{table}
+
+% fuente: reports/memoria/segmentacion_ejemplos.json
+\begin{figure}[H]\centering
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{seg_tizon_tardio}\caption{Tizón tardío}\end{subfigure}\hfill
+  \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{seg_tylcv}\caption{TYLCV}\end{subfigure}
+  \caption{Caso típico de validación de las dos enfermedades en que más difieren los métodos.
+  En cada panel: original, K-means y umbral de verde. En magenta, los píxeles no verdes de la
+  referencia que el método deja fuera.}\label{fig:seg-ejemplos}
+\end{figure}
+
+\paragraph{Límites de la referencia.} La referencia es la versión \emph{segmented} de
+PlantVillage, umbralizada ($\max(B,G,R)>22$) y rellena. Tiene defectos (\cref{fig:referencia}):
+pierde la necrosis muy oscura, que se confunde con su fondo negro, recorta lesiones del borde y a
+veces incluye fondo. Parte del desacuerdo medido es error suyo, y por eso se completó con la
+cobertura no verde y con revisión visual.
+% fuente: configs/segmentation.json (reference_threshold 22); src/segmentation.py (reference_mask)
+
+% fuente: experiments/segmentation/tuning_train/reference_examples.jpg (filas 0, 3, 1 y 4)
+\begin{figure}[H]\centering
+  \begin{subfigure}{0.24\linewidth}\includegraphics[width=\linewidth]{ref_a}\caption{}\end{subfigure}\hfill
+  \begin{subfigure}{0.24\linewidth}\includegraphics[width=\linewidth]{ref_b}\caption{}\end{subfigure}\hfill
+  \begin{subfigure}{0.24\linewidth}\includegraphics[width=\linewidth]{ref_c}\caption{}\end{subfigure}\hfill
+  \begin{subfigure}{0.24\linewidth}\includegraphics[width=\linewidth]{ref_d}\caption{}\end{subfigure}
+  \caption{Defectos de la referencia (\emph{train}): (a) necrosis oscura perdida, (b) lesión del
+  borde recortada, (c) hoja incompleta y (d) fondo azulado incluido. En cada caso: imagen, versión
+  \emph{segmented} y máscara de referencia.}\label{fig:referencia}
+\end{figure}
+
+\section{P2: clasificación en PlantVillage}\label{sec:p2}
+
+% fuente: experiments/classification/exp2/summary.md (val, svm_lineal; random_forest combinadas 0,9628)
+En validación, con la SVM lineal, la \ba{} es de 0,932 con el color, 0,959 con la textura, 0,672
+con las manchas, 0,946 con B y 0,959 con A. El \emph{random forest} sobre A llegó a 0,963, pero
+quedaba a menos de 0,005 de la SVM lineal y la regla de desempate eligió el modelo más simple.
+Las manchas solas no bastan, porque casi no detectan la clorosis suave (\cref{fig:manchas}).
+
+% fuente: experiments/classification/exp2/metrics.csv (split test_subset, svm_lineal)
+\begin{table}[H]\centering\small
+\caption{Test equilibrado (148 sanas y 148 enfermas), IC del 95\,\% por \emph{bootstrap} de hojas. B falla 9 de cada clase; A, 3 sanas y 5 enfermas.}\label{tab:test}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Variante & \ba{} & Recall enfermas & Recall sanas & ROC-AUC \\\midrule
+\textbf{B} & \textbf{0,939} [0,889; 0,979] & 0,939 [0,869; 0,993] & 0,939 & 0,992 \\
+A & 0,973 [0,953; 0,990] & 0,966 [0,933; 0,994] & 0,980 & 0,995 \\\bottomrule
+\end{tabular}
+\end{table}
+
+En el test (\cref{tab:test}), los intervalos de A y B se solapan. A con núcleo RBF habría llegado
+a 0,990, pero el modelo ya estaba elegido con \emph{val} y no lo cambié.
+% fuente: experiments/classification/exp2/metrics.csv (test_subset, combinadas, svm_rbf 0,9899)
+Por enfermedad (\cref{tab:enfermedad}, análisis descriptivo posterior), B falla sobre todo en la
+araña roja y en la mancha diana, que apenas producen regiones de tono anómalo. Entre los falsos
+positivos (\cref{fig:errores}) hay hojas sanas con sombras marcadas.
+% fuente: reports/memoria/recall_enfermedad.json (test_test_full); reports/memoria/figuras.json
+
+% fuente: reports/memoria/recall_enfermedad.json (test_test_full)
+\begin{table}[H]\centering\small
+\caption{Acierto por clase en el test completo (\num{1900} imágenes): recall de cada enfermedad y, en las sanas, especificidad.}\label{tab:enfermedad}
+\begin{tabular}{@{}lS[table-format=3.0]S[table-format=1.3]S[table-format=1.3]@{\qquad}lS[table-format=3.0]S[table-format=1.3]S[table-format=1.3]@{}}\toprule
+Clase & {$n$} & {B} & {A} & Clase & {$n$} & {B} & {A} \\\midrule
+sana & 148 & 0.939 & 0.980 & septoriosis & 148 & 0.986 & 0.973 \\
+mancha bacteriana & 316 & 0.997 & 1.000 & araña roja & 248 & 0.891 & 0.944 \\
+tizón temprano & 148 & 0.986 & 0.986 & mancha diana & 208 & 0.865 & 0.933 \\
+tizón tardío & 136 & 0.985 & 1.000 & TYLCV & 408 & 1.000 & 1.000 \\
+moho foliar & 140 & 0.929 & 0.929 & & & & \\\bottomrule
+\end{tabular}
+\end{table}
+
+% fuente: reports/memoria/figuras.json (errores_B_test.jpg)
+\begin{figure}[tbp]\centering\includegraphics[width=0.72\linewidth]{errores_B_test}
+\caption{Errores de B en el test equilibrado, al azar: arriba, falsos negativos; abajo, falsos
+positivos. Entre paréntesis, la puntuación del SVM. Amarillo: hoja; magenta: regiones
+candidatas.}\label{fig:errores}\end{figure}
+
+\section{P3: controles del sesgo de nitidez}\label{sec:p3}
+
+% fuente: reports/features/features_train.md (medianas por enfermedad; AUC nitidez 0,014;
+%         glcm_contrast 0,013)
+Las fotos de hojas sanas de PlantVillage son mucho más nítidas que las de enfermas
+(\cref{fig:nitidez}a): la nitidez sola separa las clases en \emph{train} con un AUC de 0,014, y el
+contraste de la GLCM, con 0,013. Para medir cuánto de la \ba{} se debe a eso, se fijaron dos
+controles con el mismo SVM lineal (\cref{fig:nitidez}b):
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item \textbf{solo nitidez}, una única característica, obtiene 0,946: lo mismo que el color y
+  más que B
+\item \textbf{textura suavizada}, tras un desenfoque gaussiano común (Tema~3), cae de 0,956 a
+  0,861. Con el mayor $\sigma$ probado (3) la nitidez seguía sin igualarse (AUC 0,161): el control
+  reduce el sesgo, no lo elimina.
+\end{itemize*}
+% fuente: experiments/classification/exp2/metrics.csv (test_subset, svm_lineal);
+%         reports/classification/sigma_selection.json (3,0 forzado; AUC 0,161)
+
+% fuente: reports/memoria/nitidez.json; experiments/classification/exp2/metrics.csv
+\begin{figure}[tbp]\centering\includegraphics[width=\linewidth]{nitidez}
+\caption{(a) Nitidez dentro de la hoja por clase en \emph{train}. (b) \ba{} en el test equilibrado
+de cada grupo de características con el mismo SVM lineal (IC del 95\,\%).}\label{fig:nitidez}
+\end{figure}
+
+En PlantVillage, por tanto, una \ba{} alta no demuestra que se reconozcan síntomas: la forma de
+fotografiar cada clase basta para clasificar. La ventaja de A sale de la textura, la familia más
+contaminada. B la evita, pero puede arrastrar otras huellas de la captura, como el color global o
+el fondo. Las pruebas externas lo comprueban.
+
+\section{P4: PlantDoc}\label{sec:p4}
+
+% fuente: experiments/external/plantdoc_v1/summary.md y tables.md
+PlantDoc tiene 743 imágenes de campo (63 sanas). La regla de «no concluyente» rechaza el 77,4\,\%,
+frente al 2,3\,\% de PlantVillage. Los motivos son, sobre todo, un área de hoja fuera de rango
+(49,7\,\%) y la solidez (39,9\,\%). Revisé a mano una muestra de 48 rechazadas, y 28 eran
+segmentaciones fallidas: varias hojas, plantas enteras o fondos complejos que K-means no separa.
+Con las 168 que sí se analizan, B obtiene una \ba{} de 0,508, la del azar: acierta 1 de las 16
+sanas y llama enfermas a casi todas (\cref{tab:externas}). A y las demás variantes dan lo mismo,
+y las hipótesis H1--H3, que predecían cuál caería menos, solo encuentran diferencias de 0,3 a 1,4
+puntos, sin relevancia práctica. Entre los falsos positivos hay hojas sanas bien segmentadas sobre
+fondo blanco.
+
+La \cref{fig:dominio} muestra el cambio de dominio. En PlantDoc, la nitidez mediana es 14 veces
+menor (921 frente a \num{12820}), el contraste de la GLCM 5 veces menor y la hoja ocupa menos de
+la imagen. Es lo que cabía esperar tras P3: la imagen ya no se parece a las de entrenamiento.
+% fuente: plantdoc_v1/summary.md (diagnóstico de cambio de dominio; categorías de error)
+
+% fuente: copia de experiments/external/plantdoc_v1/domain_shift.png
+\begin{figure}[H]\centering\includegraphics[width=0.78\linewidth]{dominio_plantdoc}
+\caption{Distribución de seis medidas en PlantVillage (\emph{train}, azul) y PlantDoc (naranja):
+nitidez, dispersión de $L^*$ y de $V$, contraste de la GLCM, fracción de hoja y contacto con el
+borde.}\label{fig:dominio}\end{figure}
+
+\section{P5: fotos propias}\label{sec:p5}
+
+% fuente: experiments/own/v1/summary.md (tasas por fondo y modo; H4-H6; contribuciones)
+Para controlar las condiciones, fotografié con mi móvil 10 hojas compuestas sanas de una
+planta, cada una sobre fondo blanco, gris oscuro y natural: 30 fotos con 97 folíolos. Las
+hipótesis H4--H6 preguntaban qué fondo y qué modo fallan más. En modo automático, el 80\,\% de las
+fotos son no concluyentes, porque la hoja compuesta ocupa poco de la imagen, y el resto son falsos
+positivos. En modo ROI la segmentación es aparentemente correcta (\cref{fig:own}), pero B
+clasifica como enfermos 93 de los 97 folíolos sanos. Con todo fallando, H4--H6 quedan no
+concluyentes por efecto techo: no hay margen para que un fondo falle más que otro.
+
+La explicación más probable está en las contribuciones (\cref{tab:contribuciones}). Las fotos del
+móvil son mucho más amarillo-verdosas que las de PlantVillage: en un folíolo típico, $b^*$ medio
+vale 63,6, por encima del rango del histograma ajustado con \emph{train} (hasta 48), y el 97,6\,\%
+de los píxeles caen en el último intervalo. El mismo peso que en PlantVillage asocia «más amarillo»
+con «enferma» empuja aquí las hojas sanas hacia \clase{diseased}. No he podido demostrarlo:
+todas las hojas tenían además el residuo blanco de un tratamiento, y su efecto no se puede
+separar. Ilustra bien por qué no se puede suponer que amarillo sea enfermo.
+% fuente: experiments/own/v1/summary.md (c01_gris f1: b* 63,6; 97,6 % en b_hist_07; contribuciones)
+
+% fuente: experiments/own/v1/figures/c01_gris_roi.jpg (paneles sin el texto)
+\begin{figure}[H]\centering
+  \begin{subfigure}[b]{0.18\linewidth}\includegraphics[width=\linewidth]{propia_roi}\caption{Foto y ROI}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.27\linewidth}\includegraphics[width=\linewidth]{propia_mascara}\caption{Máscara}\end{subfigure}\hfill
+  \begin{subfigure}[b]{0.27\linewidth}\includegraphics[width=\linewidth]{propia_regiones}\caption{Regiones candidatas}\end{subfigure}\hfill
+  \begin{minipage}[b]{0.24\linewidth}\centering\footnotesize
+  % fuente: experiments/own/v1/summary.md (contribuciones medias de B en 95 folíolos)
+  \captionsetup{justification=raggedright,singlelinecheck=false}
+  \captionof{table}{Contribución media en 95 folíolos sanos.}\label{tab:contribuciones}
+  \begin{tabular}{@{}lr@{}}\toprule
+  Característica & $w_iz_i$ \\\midrule
+  \texttt{b\_hist\_07} & $+3{,}10$ \\
+  \texttt{l\_mean} & $-2{,}62$ \\
+  \texttt{v\_mean} & $-2{,}40$ \\
+  \texttt{a\_hist\_00} & $+1{,}86$ \\
+  \texttt{v\_std} & $+1{,}80$ \\
+  \texttt{b\_mean} & $+1{,}73$ \\\bottomrule
+  \end{tabular}
+  \end{minipage}
+  \caption{Folíolo sano de una foto propia (fondo gris oscuro) que B clasifica como enfermo
+  (puntuación $+5{,}02$).}\label{fig:own}
+\end{figure}
+% fuente puntuación: experiments/own/v1/figures/c01_gris_roi.jpg (salida de predict.py)
+
+\section{P6: dataset de Taiwán y normalización de color}\label{sec:p6}
+
+% fuente: experiments/external/taiwan_v1/summary.md y tables.md
+Anoté el tipo de imagen y el fondo de las 622 imágenes del conjunto de Taiwán (106 sanas) sin
+ver su clase. Se probaron dos hipótesis nuevas:
+\begin{itemize}[leftmargin=*]
+\item \textbf{H7}: las imágenes como las de PlantVillage (un folíolo sobre fondo liso) se analizan
+  más. Se apoya: la cobertura de las enfermas es 0,626 en esa condición y 0,233 en el resto
+  (diferencia 0,394 [0,310; 0,477]). Ninguna sana tenía fondo liso, así que en la condición válida
+  no se pudo medir la especificidad.
+\item \textbf{H9}: normalizar el color con \emph{gray world} \citep{buchsbaum1980spatial} corrige el
+  sesgo de P5. Es una técnica clásica de constancia de color, fuera del temario, que escala cada
+  canal para que la media de la imagen sea gris. La variante B$'$ la aplica antes de extraer el
+  color, y en validación mejoraba (0,963 frente a 0,946). En Taiwán no mejora:
+  $-0{,}029$ [$-0{,}057$; $0{,}002$], no concluyente.
+\end{itemize}
+La cobertura total es del 36\,\% y, entre las concluyentes, la \ba{} de B queda en 0,414, por
+debajo del azar (\cref{tab:externas}). El error depende de la condición: con fondo liso, B llama
+sanas a 41 de 124 enfermas; con fondo complejo, llama enfermas a 23 de las 26 sanas. Las
+decisiones siguen las condiciones de captura más que los síntomas. En las imágenes de fondo liso
+el fondo es negro (\cref{fig:taiwan}), mientras que en PlantVillage es gris claro.
+% fuente: taiwan_v1/summary.md (H7, H9, B′ val 0,963; 41 de 124; 23 de 26; observaciones de rejillas)
+
+% fuente: experiments/external/taiwan_v1/grid_B_leaflet_simple.jpg (celdas 1, 2, 9 y 10)
+\begin{figure}[H]\centering\includegraphics[width=0.7\linewidth]{taiwan_leaflet_simple}
+\caption{Taiwán, folíolo sobre fondo liso, con B: un no concluyente, un falso negativo y dos
+aciertos. Imágenes de \citet{chang2020tomato}, CC~BY~4.0.}\label{fig:taiwan}\end{figure}
+
+\section{Resumen de las pruebas externas}\label{sec:resumen-externas}
+
+% fuente: classification/exp2/metrics.csv (test_subset); plantdoc_v1/tables.md (B);
+%         taiwan_v1/tables.md (B, todas); own/v1/summary.md (B, ROI); 2/95 = 0,021
+\begin{table}[H]\centering\small
+\caption{Variante B en el test interno y en las tres pruebas externas. «Concl.»: solo imágenes concluyentes.}\label{tab:externas}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Conjunto & $n$ (sanas) & Cobertura & BA todas / concl. & Recall sanas (concl.) \\\midrule
+PlantVillage, test & 296 (148) & ---$^{a}$ & 0,939 & 0,939 \\
+PlantDoc & 743 (63) & 22,6\,\% & 0,115 / 0,508 & 0,062 (1 de 16) \\
+Taiwán & 622 (106) & 36,0\,\% & 0,151 / 0,414 & 0,115 (3 de 26) \\
+Fotos propias, ROI & 97 (97) & 98,9\,\% & ---$^{b}$ & 0,021 (2 de 95) \\\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize $^{a}$ La regla no se aplica dentro de PlantVillage. $^{b}$ Sin enfermas, la \ba{} no está definida.}
+\end{table}
+
+Las tres pruebas apuntan en la misma dirección. Fuera de PlantVillage, el sistema se abstiene en
+la mayoría de las imágenes, y cuando responde no distingue sanas de enfermas: tiende a llamar
+enferma a casi cualquier hoja.

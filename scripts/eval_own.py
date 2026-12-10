@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in (args.images_dir, args.photos, args.rois):
         if not path.exists():
             raise SystemExit(
-                f"Error: falta {path} (ver docs/tasks/T07-inferencia-y-fotos-propias.md)"
+                f"Error: falta {path} (ver docs/proceso/tareas/T07-inferencia-y-fotos-propias.md)"
             )
     cfg = inf.load_configs()
     photos = pd.read_csv(args.photos, keep_default_na=False)

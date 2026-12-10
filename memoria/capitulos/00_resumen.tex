@@ -1,0 +1,15 @@
+% Resumen. Fuentes: experiments/classification/exp2/metrics.csv (test_subset);
+% experiments/external/plantdoc_v1, own/v1 y taiwan_v1 (summary.md)
+Este proyecto construye un detector de hojas de tomate sanas y enfermas solo con visión por
+computador clásica. La hoja se segmenta con K-means en el plano cromático $(a^*,b^*)$, se describe
+con características de color y de manchas diseñadas a mano y se clasifica con un SVM lineal, cuya
+puntuación se descompone en la contribución de cada característica. Una regla de «no concluyente»
+hace que el sistema se abstenga cuando la máscara no se parece a las de entrenamiento. Con
+PlantVillage, particiones agrupadas por hoja y un test evaluado con el código congelado, el sistema
+obtiene una \emph{balanced accuracy} de 0,939. Unos controles muestran, sin embargo, que la
+nitidez de la foto sola clasifica casi igual: las condiciones de captura dejan huella. Tres pruebas
+externas con hipótesis fijadas de antemano (PlantDoc, fotos propias y un conjunto de Taiwán) lo
+confirman. Fuera de PlantVillage, el sistema se abstiene en la mayoría de las imágenes, y cuando
+responde, llama enferma a casi cualquier hoja. El resultado delimita un límite de validez
+estrecho: un folíolo aislado sobre fondo liso, fotografiado como en PlantVillage.
+

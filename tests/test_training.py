@@ -384,7 +384,7 @@ def test_delivery_and_decisions_are_generated_from_run(tmp_path, monkeypatch):
     reports = tmp_path / "reports/classification"
     reports.mkdir(parents=True)
     (reports / "sigma_selection.json").write_text(json.dumps({"chosen_sigma": 3.0}))
-    docs = tmp_path / "docs/tasks"
+    docs = tmp_path / "docs/proceso/tareas"
     docs.mkdir(parents=True)
     task = docs / "T05-clasificacion-evaluacion.md"
     task.write_text("# T05\n## Entrega\nDato obsoleto: 0.9999")

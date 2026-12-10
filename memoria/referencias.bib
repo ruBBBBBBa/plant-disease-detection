@@ -1,0 +1,201 @@
+% Referencias de la memoria. Cada entrada se ha comprobado contra su DOI (Crossref o DataCite)
+% o, si no tiene, contra su página oficial o su ISBN (Open Library). Solo aparecen en la
+% bibliografía las que se citan en el texto.
+
+% --------------------------------------------------------------- conjuntos de datos
+@misc{hughes2015plantvillage,
+  author       = {Hughes, David P. and Salath{\'e}, Marcel},
+  title        = {An open access repository of images on plant health to enable the
+                  development of mobile disease diagnostics},
+  year         = {2015},
+  eprinttype   = {arXiv},
+  eprint       = {1511.08060},
+  doi          = {10.48550/arXiv.1511.08060}
+}
+@inproceedings{singh2020plantdoc,
+  author       = {Singh, Davinder and Jain, Naman and Jain, Pranjali and Kayal, Pratik and
+                  Kumawat, Sudhakar and Batra, Nipun},
+  title        = {{PlantDoc}: A Dataset for Visual Plant Disease Detection},
+  booktitle    = {Proceedings of the 7th ACM IKDD CoDS and 25th COMAD},
+  pages        = {249--253},
+  publisher    = {ACM},
+  year         = {2020},
+  doi          = {10.1145/3371158.3371196}
+}
+% El DOI registra como autora a Ya-Han Chang (Mei-Ling Huang figura como colaboradora).
+@dataset{chang2020tomato,
+  author       = {Chang, Ya-Han},
+  title        = {Dataset of Tomato Leaves},
+  version      = {1},
+  publisher    = {Mendeley Data},
+  year         = {2020},
+  doi          = {10.17632/ngdgg79rzb.1}
+}
+
+% --------------------------------------------------------------- el problema (§1.2)
+@article{alhiary2011fast,
+  author       = {Al-Hiary, H. and Bani-Ahmad, S. and Reyalat, M. and Braik, M. and
+                  ALRahamneh, Z.},
+  title        = {Fast and Accurate Detection and Classification of Plant Diseases},
+  journaltitle = {International Journal of Computer Applications},
+  volume       = {17},
+  number       = {1},
+  pages        = {31--38},
+  year         = {2011},
+  doi          = {10.5120/2183-2754}
+}
+@article{mohanty2016using,
+  author       = {Mohanty, Sharada P. and Hughes, David P. and Salath{\'e}, Marcel},
+  title        = {Using Deep Learning for Image-Based Plant Disease Detection},
+  journaltitle = {Frontiers in Plant Science},
+  volume       = {7},
+  eid          = {1419},
+  year         = {2016},
+  doi          = {10.3389/fpls.2016.01419}
+}
+@article{barbedo2016review,
+  author       = {Barbedo, Jayme Garcia Arnal},
+  title        = {A review on the main challenges in automatic plant disease identification
+                  based on visible range images},
+  journaltitle = {Biosystems Engineering},
+  volume       = {144},
+  pages        = {52--60},
+  year         = {2016},
+  doi          = {10.1016/j.biosystemseng.2016.01.017}
+}
+@misc{noyan2022uncovering,
+  author       = {Noyan, Mehmet Alican},
+  title        = {Uncovering bias in the {PlantVillage} dataset},
+  year         = {2022},
+  eprinttype   = {arXiv},
+  eprint       = {2206.04374},
+  doi          = {10.48550/arXiv.2206.04374}
+}
+
+% --------------------------------------------------------------- técnicas
+@article{otsu1979threshold,
+  author       = {Otsu, Nobuyuki},
+  title        = {A Threshold Selection Method from Gray-Level Histograms},
+  journaltitle = {IEEE Transactions on Systems, Man, and Cybernetics},
+  volume       = {9},
+  number       = {1},
+  pages        = {62--66},
+  year         = {1979},
+  doi          = {10.1109/TSMC.1979.4310076}
+}
+@article{rother2004grabcut,
+  author       = {Rother, Carsten and Kolmogorov, Vladimir and Blake, Andrew},
+  title        = {{``GrabCut''}: Interactive Foreground Extraction Using Iterated Graph Cuts},
+  journaltitle = {ACM Transactions on Graphics},
+  volume       = {23},
+  number       = {3},
+  pages        = {309--314},
+  year         = {2004},
+  doi          = {10.1145/1015706.1015720}
+}
+@article{haralick1973textural,
+  author       = {Haralick, Robert M. and Shanmugam, K. and Dinstein, Its'Hak},
+  title        = {Textural Features for Image Classification},
+  journaltitle = {IEEE Transactions on Systems, Man, and Cybernetics},
+  volume       = {SMC-3},
+  number       = {6},
+  pages        = {610--621},
+  year         = {1973},
+  doi          = {10.1109/TSMC.1973.4309314}
+}
+@article{ojala2002multiresolution,
+  author       = {Ojala, Timo and Pietik{\"a}inen, Matti and M{\"a}enp{\"a}{\"a}, Topi},
+  title        = {Multiresolution Gray-Scale and Rotation Invariant Texture Classification
+                  with Local Binary Patterns},
+  journaltitle = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume       = {24},
+  number       = {7},
+  pages        = {971--987},
+  year         = {2002},
+  doi          = {10.1109/TPAMI.2002.1017623}
+}
+@article{cortes1995support,
+  author       = {Cortes, Corinna and Vapnik, Vladimir},
+  title        = {Support-Vector Networks},
+  journaltitle = {Machine Learning},
+  volume       = {20},
+  number       = {3},
+  pages        = {273--297},
+  year         = {1995},
+  doi          = {10.1007/BF00994018}
+}
+@article{buchsbaum1980spatial,
+  author       = {Buchsbaum, G.},
+  title        = {A spatial processor model for object colour perception},
+  journaltitle = {Journal of the Franklin Institute},
+  volume       = {310},
+  number       = {1},
+  pages        = {1--26},
+  year         = {1980},
+  doi          = {10.1016/0016-0032(80)90058-7}
+}
+@inproceedings{pechpacheco2000diatom,
+  author       = {Pech-Pacheco, J. L. and Crist{\'o}bal, G. and Chamorro-Mart{\'i}nez, J. and
+                  Fern{\'a}ndez-Valdivia, J.},
+  title        = {Diatom autofocusing in brightfield microscopy: a comparative study},
+  booktitle    = {Proceedings 15th International Conference on Pattern Recognition
+                  (ICPR-2000)},
+  volume       = {3},
+  pages        = {314--317},
+  publisher    = {IEEE Computer Society},
+  year         = {2000},
+  doi          = {10.1109/ICPR.2000.903548}
+}
+@article{kapoor2023leakage,
+  author       = {Kapoor, Sayash and Narayanan, Arvind},
+  title        = {Leakage and the reproducibility crisis in machine-learning-based science},
+  journaltitle = {Patterns},
+  volume       = {4},
+  number       = {9},
+  eid          = {100804},
+  year         = {2023},
+  doi          = {10.1016/j.patter.2023.100804}
+}
+
+% --------------------------------------------------------------- bibliotecas
+@article{vanderwalt2014scikit,
+  author       = {van der Walt, St{\'e}fan and Sch{\"o}nberger, Johannes L. and
+                  Nunez-Iglesias, Juan and Boulogne, Fran{\c{c}}ois and Warner, Joshua D. and
+                  Yager, Neil and Gouillart, Emmanuelle and Yu, Tony},
+  title        = {scikit-image: image processing in {Python}},
+  journaltitle = {PeerJ},
+  volume       = {2},
+  eid          = {e453},
+  year         = {2014},
+  doi          = {10.7717/peerj.453}
+}
+% Sin DOI: comprobada en la página oficial de la revista.
+@article{pedregosa2011scikit,
+  author       = {Pedregosa, Fabian and Varoquaux, Ga{\"e}l and Gramfort, Alexandre and
+                  Michel, Vincent and Thirion, Bertrand and others},
+  title        = {Scikit-learn: Machine Learning in {Python}},
+  journaltitle = {Journal of Machine Learning Research},
+  volume       = {12},
+  pages        = {2825--2830},
+  year         = {2011},
+  url          = {https://jmlr.org/papers/v12/pedregosa11a.html}
+}
+
+% --------------------------------------------------------------- bibliografía de la asignatura
+% Sin DOI: comprobadas por ISBN en Open Library.
+@book{gonzalez2008digital,
+  author       = {Gonzalez, Rafael C. and Woods, Richard E.},
+  title        = {Digital Image Processing},
+  edition      = {3},
+  publisher    = {Prentice Hall},
+  year         = {2008},
+  isbn         = {978-0-13-168728-8}
+}
+@book{pajares2008vision,
+  author       = {Pajares Martinsanz, Gonzalo and de la Cruz Garc{\'i}a, Jes{\'u}s M. and others},
+  title        = {Visión por computador: imágenes digitales y aplicaciones},
+  edition      = {2},
+  publisher    = {RA-MA},
+  year         = {2008},
+  isbn         = {978-84-7897-831-1}
+}

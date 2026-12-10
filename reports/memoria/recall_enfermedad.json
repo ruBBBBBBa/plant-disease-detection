@@ -1,0 +1,209 @@
+{
+  "generado_con": "python scripts/make_memoria_figures.py",
+  "variantes": {
+    "A": {
+      "test_subset": {
+        "origen": "experiments/classification/exp2/test_evaluation/test_subset__combinadas__svm_lineal.csv.gz",
+        "por_enfermedad": [
+          {
+            "disease_name": "bacterial_spot",
+            "n": 16,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "early_blight",
+            "n": 20,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "healthy",
+            "n": 148,
+            "recall": 0.9797297297297297
+          },
+          {
+            "disease_name": "late_blight",
+            "n": 20,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "leaf_mold",
+            "n": 16,
+            "recall": 0.875
+          },
+          {
+            "disease_name": "septoria_leaf_spot",
+            "n": 20,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "spider_mites",
+            "n": 20,
+            "recall": 0.85
+          },
+          {
+            "disease_name": "target_spot",
+            "n": 16,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "yellow_leaf_curl_virus",
+            "n": 20,
+            "recall": 1.0
+          }
+        ]
+      },
+      "test_test_full": {
+        "origen": "experiments/classification/exp2/test_evaluation/test_test_full__combinadas__svm_lineal.csv.gz",
+        "por_enfermedad": [
+          {
+            "disease_name": "bacterial_spot",
+            "n": 316,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "early_blight",
+            "n": 148,
+            "recall": 0.9864864864864865
+          },
+          {
+            "disease_name": "healthy",
+            "n": 148,
+            "recall": 0.9797297297297297
+          },
+          {
+            "disease_name": "late_blight",
+            "n": 136,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "leaf_mold",
+            "n": 140,
+            "recall": 0.9285714285714286
+          },
+          {
+            "disease_name": "septoria_leaf_spot",
+            "n": 148,
+            "recall": 0.972972972972973
+          },
+          {
+            "disease_name": "spider_mites",
+            "n": 248,
+            "recall": 0.9435483870967742
+          },
+          {
+            "disease_name": "target_spot",
+            "n": 208,
+            "recall": 0.9326923076923077
+          },
+          {
+            "disease_name": "yellow_leaf_curl_virus",
+            "n": 408,
+            "recall": 1.0
+          }
+        ]
+      }
+    },
+    "B": {
+      "test_subset": {
+        "origen": "experiments/classification/exp2/test_evaluation/test_subset__color_manchas__svm_lineal.csv.gz",
+        "por_enfermedad": [
+          {
+            "disease_name": "bacterial_spot",
+            "n": 16,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "early_blight",
+            "n": 20,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "healthy",
+            "n": 148,
+            "recall": 0.9391891891891891
+          },
+          {
+            "disease_name": "late_blight",
+            "n": 20,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "leaf_mold",
+            "n": 16,
+            "recall": 0.875
+          },
+          {
+            "disease_name": "septoria_leaf_spot",
+            "n": 20,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "spider_mites",
+            "n": 20,
+            "recall": 0.65
+          },
+          {
+            "disease_name": "target_spot",
+            "n": 16,
+            "recall": 1.0
+          },
+          {
+            "disease_name": "yellow_leaf_curl_virus",
+            "n": 20,
+            "recall": 1.0
+          }
+        ]
+      },
+      "test_test_full": {
+        "origen": "experiments/classification/exp2/test_evaluation/test_test_full__color_manchas__svm_lineal.csv.gz",
+        "por_enfermedad": [
+          {
+            "disease_name": "bacterial_spot",
+            "n": 316,
+            "recall": 0.9968354430379747
+          },
+          {
+            "disease_name": "early_blight",
+            "n": 148,
+            "recall": 0.9864864864864865
+          },
+          {
+            "disease_name": "healthy",
+            "n": 148,
+            "recall": 0.9391891891891891
+          },
+          {
+            "disease_name": "late_blight",
+            "n": 136,
+            "recall": 0.9852941176470589
+          },
+          {
+            "disease_name": "leaf_mold",
+            "n": 140,
+            "recall": 0.9285714285714286
+          },
+          {
+            "disease_name": "septoria_leaf_spot",
+            "n": 148,
+            "recall": 0.9864864864864865
+          },
+          {
+            "disease_name": "spider_mites",
+            "n": 248,
+            "recall": 0.8911290322580645
+          },
+          {
+            "disease_name": "target_spot",
+            "n": 208,
+            "recall": 0.8653846153846154
+          },
+          {
+            "disease_name": "yellow_leaf_curl_virus",
+            "n": 408,
+            "recall": 1.0
+          }
+        ]
+      }
+    }
+  }
+}

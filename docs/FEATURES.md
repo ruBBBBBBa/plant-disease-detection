@@ -10,7 +10,7 @@ dentro de la máscara de la hoja** (D017). Código: `src/features.py`. Parámetr
   máscara tal cual (ver `reports/features/tuning_train.md`).
 - **Rangos de OpenCV:** H 0–179 (grados / 2); S, V, L 0–255; a\*, b\* desplazados +128. Abajo los
   rangos ya están convertidos a unidades interpretables.
-- **Cautela (regla 8 de `AGENTS.md`):** ninguna característica es por sí sola un diagnóstico. «Por
+- **Cautela:** ninguna característica es por sí sola un diagnóstico. «Por
   qué podría relacionarse» es una hipótesis que el clasificador pondera. Verde no implica sano.
 - **Sesgo de captura detectado en `train`:** las hojas sanas de PlantVillage están fotografiadas
   mucho más nítidas (varianza del laplaciano: mediana 20.112 frente a 952–9.311 en las enfermas;

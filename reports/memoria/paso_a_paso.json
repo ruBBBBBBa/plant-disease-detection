@@ -1,0 +1,101 @@
+{
+  "generado_con": "python scripts/make_memoria_figures.py",
+  "imagen": {
+    "image_id": "pv_aade1d35db21",
+    "image_path": "data/raw/plantvillage/raw/color/Tomato___Late_blight/42bc64dd-b367-4cc0-b5df-689c1e86705d___RS_Late.B 4906.JPG",
+    "split": "train",
+    "in_subset": false,
+    "disease_name": "late_blight"
+  },
+  "kmeans": {
+    "centros_ab": [
+      [
+        5.6,
+        5.35
+      ],
+      [
+        -18.38,
+        23.67
+      ],
+      [
+        4.04,
+        22.63
+      ]
+    ],
+    "papel": [
+      "fondo",
+      "hoja (verde)",
+      "hoja (lesión)"
+    ],
+    "fraccion_del_borde": [
+      0.9971,
+      0.0,
+      0.0029
+    ],
+    "border_share": 0.3
+  },
+  "leaf_area_frac": 0.4446868896484375,
+  "spot_count": 5,
+  "spot_area_frac": 0.14624438115499433,
+  "frac_hoja_perdida_umbral_verde": 0.08489174072676114,
+  "calidad": {
+    "leaf_area_frac": 0.4446868896484375,
+    "border_touch_frac": 0.00392156862745098,
+    "mask_solidity": 0.8244140205003225
+  },
+  "rangos_no_concluyente": {
+    "leaf_area_frac": [
+      0.179840815,
+      0.6159611449999998
+    ],
+    "border_touch_frac": [
+      0.0,
+      0.21270628499999913
+    ],
+    "mask_solidity": [
+      0.59251714,
+      0.9611106999999999
+    ]
+  },
+  "prediccion_B": {
+    "inconclusive": false,
+    "prediction": "diseased",
+    "score": 6.841578037390047,
+    "intercept": 2.4436052812901132,
+    "top_contribuciones": [
+      {
+        "feature": "a_std",
+        "value": 9.634034941986615,
+        "z": 2.813747937585388,
+        "contribution": -2.3890251310368136
+      },
+      {
+        "feature": "spot_mean_area_frac",
+        "value": 0.029248876230998866,
+        "z": 1.346763273762678,
+        "contribution": 1.8292044468043847
+      },
+      {
+        "feature": "spot_area_frac",
+        "value": 0.14624438115499433,
+        "z": 1.242560126368884,
+        "contribution": 1.4585589699502532
+      },
+      {
+        "feature": "spot_max_area_frac",
+        "value": 0.09820540095391689,
+        "z": 1.0249615255041058,
+        "contribution": 1.1577043859605969
+      },
+      {
+        "feature": "frac_brown",
+        "value": 0.1239405689187798,
+        "z": 1.994155595059898,
+        "contribution": 1.1526457545825315
+      }
+    ]
+  },
+  "definiciones": {
+    "frac_hoja_perdida_umbral_verde": "píxeles de la máscara K-means + postprocesado que no están en la del umbral HSV de verde + postprocesado, sobre los primeros"
+  }
+}

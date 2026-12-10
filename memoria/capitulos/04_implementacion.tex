@@ -1,0 +1,169 @@
+% =====================================================================
+% Capítulo 4 — Requisito 3: código comentado.    Presupuesto: 3 páginas
+% =====================================================================
+\chapter{Implementación}\label{cap:implementacion}
+
+\section{Organización del código y reproducibilidad}\label{sec:organizacion}
+
+Todo el código está en el repositorio del proyecto\footnote{\repo} y se organiza en cuatro
+partes:
+% fuente: listado del repositorio (9 módulos en src/, 28 scripts en scripts/, 141 tests)
+\begin{itemize}[leftmargin=*]
+\item \nolinkurl{src/}: la lógica reutilizable, en módulos pequeños: segmentación, características,
+  entrenamiento, inferencia, preparación de datos y evaluación externa.
+\item \nolinkurl{scripts/}: un programa de línea de órdenes por paso del proyecto, de la auditoría
+  de los datos a la predicción, con \texttt{argparse} y \texttt{--help}.
+\item \nolinkurl{configs/}: los parámetros congelados en JSON (segmentación, umbrales de color,
+  rangos de «no concluyente», protocolos externos) y la tabla de etiquetas.
+\item \nolinkurl{tests/}: 141 pruebas automáticas con datos sintéticos (imágenes generadas con
+  NumPy y OpenCV), que nunca dependen de los conjuntos de datos reales.
+\end{itemize}
+\paragraph{Reproducibilidad.} Todas las elecciones al azar usan una semilla fija y declarada
+(42), y todas las rutas son relativas al repositorio. Las evaluaciones del test interno y de las
+pruebas externas guardan el \emph{commit} exacto y la huella de cada fichero de predicciones, y
+se niegan a ejecutarse una segunda vez. Las figuras y cifras de esta memoria salen de un script
+(\nolinkurl{scripts/make_memoria_figures.py}).
+% fuente: docs/DECISIONS.md D027 y D033; reports/memoria/figuras.json
+
+\paragraph{Pruebas automáticas.} Las pruebas comprueban propiedades de visión por computador que
+un error sutil rompería sin que nada fallara a la vista. Por ejemplo:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item que un umbral de verde pierde una mancha marrón sintética y K-means la conserva
+\item que la media del tono es circular
+\item que la GLCM no cuenta pares hoja--fondo
+\item que la comprobación de fugas detecta una hoja repetida entre particiones.
+\end{itemize*}
+% fuente: tests/ (test_green_threshold_misses_brown_spot_and_fill_holes_recovers_it,
+%         test_kmeans_keeps_brown_spot, test_hue_mean_is_circular, test_glcm_ignores_background_pairs,
+%         test_check_leakage_clean_and_detects_each_kind, test_contributions_sum_to_score_minus_intercept,
+%         test_no_deep_learning.py); .github/workflows/ci.yml
+
+\paragraph{Bibliotecas.} Python con OpenCV 4.14 para el procesado de imágenes, NumPy, scikit-image
+\citep{vanderwalt2014scikit} para la GLCM, el LBP y los descriptores de región, y scikit-learn
+\citep{pedregosa2011scikit} para los clasificadores y la validación cruzada.
+% fuente: reports/memoria/tiempos.json (opencv 4.14.0, numpy 2.5.4, scikit-learn 1.9.1);
+%         requirements.txt
+
+\paragraph{Uso de asistentes de IA.} Para escribir y revisar el código se han utilizado
+asistentes de programación basados en IA (Claude Code y Codex). El planteamiento, la elección
+de técnicas y parámetros, el diseño de las pruebas e hipótesis, la revisión de imágenes y
+resultados y su interpretación son míos propios, los agentes han servido como herramientas de apoyo para el desarrollo del código.
+
+\section{Del diagrama al código}\label{sec:fragmentos}
+
+La \cref{tab:diagrama-codigo} indica dónde está cada caja del diagrama de flujo
+(\cref{fig:flujo}). Los fragmentos que siguen son extractos de esas funciones: sin
+\emph{docstrings} y con comentarios breves. El código completo está en el repositorio.
+
+\begin{table}[H]\centering\small
+\caption{Cada caja del diagrama de la \cref{fig:flujo} y la función que la implementa.}\label{tab:diagrama-codigo}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Caja & Función (fichero) \\\midrule
+Foto, lado mayor 256\,px & \texttt{normalize\_size} (\nolinkurl{src/external.py}) \\
+Automático: K-means & \texttt{segment\_kmeans} (\nolinkurl{src/segmentation.py}) \\
+ROI: GrabCut & \texttt{crop\_roi}, \texttt{segment\_roi} (\nolinkurl{src/inference.py}) \\
+Postprocesado & \texttt{postprocess}, \texttt{fill\_holes} (\nolinkurl{src/segmentation.py}) \\
+¿Máscara válida? & \texttt{quality\_features} (\nolinkurl{src/features.py}), \texttt{inconclusive\_reasons} (\nolinkurl{src/inference.py}) \\
+Características & \texttt{extract\_features}, \texttt{color\_features}, \texttt{spot\_features} (\nolinkurl{src/features.py}) \\
+Estandarización y SVM & \texttt{cv\_grouped}, \texttt{train\_full} (\nolinkurl{src/training.py}) \\
+Resultado y contribuciones & \texttt{predict\_variant}, \texttt{linear\_contributions} (\nolinkurl{src/inference.py}) \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[caption={K-means en el plano $(a^*,b^*)$ y regla del borde (extracto de \texttt{segment\_kmeans}).},label=lst:kmeans]
+height, width = image_bgr.shape[:2]
+lab = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
+if features == "ab":
+    lab = np.ascontiguousarray(lab[:, 1:])           # sin L*: solo color (a*, b*)
+rng = np.random.default_rng(seed)
+fit = lab[rng.choice(len(lab), size=min(sample, len(lab)), replace=False)]
+cv2.setRNGSeed(seed)
+criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 0.5)
+_, _, centers = cv2.kmeans(fit, k, None, criteria, 3, cv2.KMEANS_PP_CENTERS)
+# cada píxel de la imagen, al centro más cercano
+labels = np.argmin(((lab[:, None, :] - centers[None, :, :]) ** 2).sum(axis=2), axis=1)
+labels = labels.reshape(height, width)
+# regla del borde: es fondo el clúster con >= border_share de los píxeles del marco
+border = np.concatenate([labels[0], labels[-1], labels[1:-1, 0], labels[1:-1, -1]])
+share = np.bincount(border, minlength=k) / len(border)
+background = (share >= border_share) | (share == share.max())
+return to_mask(~background[labels])                # 255 = hoja
+\end{lstlisting}
+K-means se ajusta con una muestra de 4000 píxeles, por velocidad, y luego se asigna la imagen
+entera; las dos semillas hacen la máscara reproducible.
+
+\begin{lstlisting}[caption={Postprocesado y relleno de huecos (\texttt{postprocess} y \texttt{fill\_holes}).},label=lst:post]
+def fill_holes(mask):
+    padded = cv2.copyMakeBorder(mask, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    flood = padded.copy()
+    ff_mask = np.zeros((padded.shape[0] + 2, padded.shape[1] + 2), np.uint8)
+    cv2.floodFill(flood, ff_mask, (0, 0), 255)       # inunda el fondo desde la esquina
+    holes = cv2.bitwise_not(flood)[1:-1, 1:-1]       # lo no alcanzado: hoja o agujero
+    return cv2.bitwise_or(mask, holes)
+
+def postprocess(mask, kernel=5):                     # configs: kernel = 3
+    if kernel > 1:
+        k = ellipse_kernel(kernel)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)   # quita puntos sueltos
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k)  # cierra cortes del borde
+    return fill_holes(largest_component(mask))
+\end{lstlisting}
+El marco de un píxel garantiza que la esquina desde la que se inunda es fondo aunque la hoja la
+toque.
+
+\begin{lstlisting}[caption={Media y varianza circulares del tono (extracto de \texttt{color\_features}).},label=lst:tono]
+inside = mask > 0                                    # solo píxeles de la hoja
+hsv = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HSV)[inside].astype(np.float64)
+angles = np.deg2rad(hsv[:, 0] * 2)                   # H de OpenCV: 0-179 = grados / 2
+mean_vector = complex(np.cos(angles).mean(), np.sin(angles).mean())
+feats = {
+    "h_circ_mean_deg": math.degrees(math.atan2(mean_vector.imag, mean_vector.real)) % 360,
+    "h_circ_var": 1 - abs(mean_vector),              # 0: un solo tono; 1: tonos opuestos
+    # ... (medias y desviaciones de S, V, L*, a* y b*)
+}
+\end{lstlisting}
+El paso a \texttt{float64} evita que las sumas desborden en \texttt{uint8}, y el módulo 360 lleva
+a 0--360° los ángulos negativos de \texttt{atan2}.
+
+\begin{lstlisting}[caption={Regiones candidatas (extractos de \texttt{tone\_masks} y \texttt{spot\_mask}).},label=lst:manchas]
+colored = inside & (v >= tones["v_hue_min"]) & (s >= tones["s_min"])  # H fiable
+brown = colored & ((h < tones["h_brown_yellow"]) | (h >= 160))  # H es circular
+yellow = colored & (h >= tones["h_brown_yellow"]) & (h < tones["h_green_min"])
+# ... (spot_mask)
+candidates = seg.to_mask(tones["yellow"] | tones["brown"] | tones["dark"])
+candidates = cv2.morphologyEx(candidates, cv2.MORPH_OPEN, seg.ellipse_kernel(3))
+n, labels, stats, _ = cv2.connectedComponentsWithStats(candidates, connectivity=8)
+keep = np.flatnonzero(stats[:, cv2.CC_STAT_AREA] >= cfg["spots"]["min_area"])
+return seg.to_mask(np.isin(labels, keep[keep > 0]))  # la etiqueta 0 es el fondo
+\end{lstlisting}
+El marrón queda a los dos lados del cero del tono (por debajo de 40° y desde 320°); por eso son
+dos condiciones.
+
+\begin{lstlisting}[caption={Validación cruzada agrupada por hoja con el escalado dentro de la tubería (extracto de \texttt{cv\_grouped}).},label=lst:cv]
+cv = StratifiedGroupKFold(n_splits=cv_folds, shuffle=True, random_state=seed)
+cv_splits = list(cv.split(X, y, groups))             # groups = hoja de cada foto
+pipeline = Pipeline([("scaler", StandardScaler()),
+                     ("clf", clone(base_estimator))])
+search = GridSearchCV(pipeline, param_grid, cv=cv_splits, scoring="balanced_accuracy",
+                      n_jobs=1, refit=True, return_train_score=True)
+search.fit(X, y)
+\end{lstlisting}
+Con el escalado dentro de la \texttt{Pipeline}, la media y la desviación se calculan en cada
+pliegue solo con su parte de entrenamiento, y los grupos mantienen juntas las fotos de una hoja.
+
+\section{Herramienta de predicción}\label{sec:prediccion}
+
+\texttt{python scripts/predict.py --image foto.jpg} aplica el sistema a una foto nueva. La ROI
+se dibuja con el ratón o se pasa con \texttt{--roi x,y,w,h}, y \texttt{--auto} activa el modo
+automático. Por defecto usa el modo ROI con la variante B, porque con fotos reales el modo automático casi
+nunca encuentra una máscara válida (\cref{sec:p5}). Genera dos ficheros:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item una figura con la foto y la ROI, la máscara y las regiones candidatas
+  (\cref{fig:own})
+\item un JSON con la decisión o los motivos de «no concluyente», la puntuación del SVM con la
+  advertencia de que no es una probabilidad, el término independiente y las cinco mayores
+  contribuciones $w_iz_i$.
+\end{itemize*}
+Ambos llevan un aviso fijo: el sistema solo se ha validado con imágenes como las de PlantVillage,
+y en las pruebas con fotos reales dio falsos positivos casi siempre.
+% fuente: scripts/predict.py; src/inference.py (SCORE_NOTE, FIXED_WARNINGS); docs/DECISIONS.md D045

@@ -1,0 +1,109 @@
+% =====================================================================
+% Capítulo 1 — Requisito 1 del profesor: especificación del problema
+% y condiciones de funcionamiento.            Presupuesto: 3,5 páginas
+% =====================================================================
+\chapter{Introducción y especificación del problema}\label{cap:intro}
+
+\section{Motivación y objetivo}
+
+La inspección visual de las hojas para detectar enfermedades es lenta y requiere experiencia. Una herramienta que, a partir de una
+foto, te avise de que una hoja parece enferma ayudaría a decidir dónde mirar con más atención para diagnosticar, y a priorizar tratamientos. 
+
+
+El objetivo del proyecto es concreto y binario: dada una foto de una hoja de tomate, decir si
+parece \clase{healthy} (sana) o \clase{diseased} (con síntomas visibles de enfermedad), o
+responder «no concluyente» si la imagen no permite decidirlo. La respuesta incluye la puntuación
+del clasificador y las características que más han pesado en ella. No se pretende identificar la
+enfermedad concreta, aunque se conserva en los datos para analizar los errores.
+
+\paragraph{Restricción.} El proyecto usa solo visión por computador clásica, sin redes neuronales
+ni modelos preentrenados en ninguna etapa. Es decir: operaciones de procesado de imagen
+interpretables (espacios de color, umbralización, morfología, \emph{clustering}), características
+diseñadas a mano y clasificadores tradicionales (SVM, kNN, árboles). Con redes neuronales
+convolucionales, el problema sería mucho más fácil de abordar: aprenden las características
+directamente de las imágenes y son el enfoque dominante en la literatura
+(\cref{sec:estado-arte}). Sin ellas, cada característica hay que diseñarla y justificarla a mano,
+y los resultados de este proyecto muestran lo difícil que es que esas características capten el
+síntoma y no las condiciones de la foto. Aun así, la restricción tiene una ventaja que el proyecto
+aprovecha: con un clasificador lineal, cada decisión se puede descomponer
+en la contribución de cada característica, y eso permite averiguar \emph{por qué} falla.
+
+\paragraph{La pregunta del proyecto.} Con PlantVillage \citep{hughes2015plantvillage}, el conjunto
+de imágenes de hojas más usado, es fácil obtener aciertos muy altos. La pregunta que guía esta
+memoria no es solo cuánto se acierta, sino \textbf{qué mide realmente un acierto alto en
+PlantVillage}, y se responde con particiones sin fugas, controles y tres pruebas externas.
+
+\section{Soluciones existentes y valor añadido}\label{sec:estado-arte}
+
+\paragraph{Enfoques clásicos.} \Citet{alhiary2011fast} proponen una cadena muy parecida a la de
+este proyecto: segmentan la hoja y sus lesiones con K-means en color, describen la textura de las
+regiones con matrices de coocurrencia y clasifican las enfermedades. Es un esquema eficaz y
+explicable, pero se evalúa con imágenes de una misma colección. No se comprueba qué ocurre con
+fotos tomadas en otras condiciones.
+
+\paragraph{Aprendizaje profundo.} \Citet{mohanty2016using} entrenaron redes convolucionales con
+PlantVillage y superaron el 99\,\% de acierto en su propio test. Al probarlas con imágenes de otras
+fuentes, el acierto cayó de forma drástica. PlantDoc \citep{singh2020plantdoc} nació precisamente
+para disponer de fotos de campo con las que medir esa caída.
+
+\paragraph{Los límites del problema.} \Citet{barbedo2016review} revisa por qué la identificación
+automática a partir de imágenes visibles es difícil:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item la iluminación y el fondo cambian de una captura a otra
+\item los síntomas varían y se parecen a otros problemas
+\item varias afecciones pueden coincidir
+\item segmentar la hoja en condiciones reales es complicado.
+\end{itemize*}
+\Citet{noyan2022uncovering} muestra un problema más de fondo: en PlantVillage se puede clasificar
+por encima del azar usando solo unos pocos píxeles del fondo, sin mirar la hoja. Las condiciones
+de captura dejan una huella que un clasificador puede aprender en lugar del síntoma.
+
+\paragraph{Valor añadido.} Este proyecto no pretende acertar más que esos trabajos, sino medir con
+honestidad qué significa el acierto de un sistema clásico. Para ello combina varias cosas:
+\begin{itemize}[leftmargin=*]
+\item Una cadena completamente explicable: segmentación por \emph{clustering} que no supone que la
+  hoja sea verde, 76 características con significado y un SVM lineal cuya puntuación se descompone
+  en contribuciones.
+\item Un protocolo sin fugas: particiones agrupadas por hoja, test evaluado con el código
+  congelado e hipótesis fijadas antes de ver las pruebas externas.
+\item Una regla que permite al sistema abstenerse cuando la imagen no se parece a las de
+  entrenamiento.
+\item Controles que cuantifican un sesgo de captura propio de PlantVillage, la nitidez, del mismo
+  tipo que el descrito por \citet{noyan2022uncovering}.
+\item Tres pruebas externas (PlantDoc, Taiwán y fotos propias) que delimitan dónde vale el sistema
+  y dónde no.
+\end{itemize}
+
+% fuente: reports/memoria/figuras.json (dom_*); scripts/make_memoria_figures.py --only dominios
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_pv_sana}\caption{PlantVillage}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_pv_enferma}\caption{PlantVillage}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_plantdoc}\caption{PlantDoc}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_propia}\caption{Foto propia}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.19\linewidth}\includegraphics[width=\linewidth]{dom_taiwan}\caption{Taiwán}\end{subfigure}
+  \caption{Una imagen de cada fuente, elegida al azar (recorte cuadrado central): (a) sana, (b) araña roja, (c) sana, (d) sana y (e) tizón tardío. El sistema se entrena con PlantVillage: una hoja sobre fondo uniforme. Imágenes (c) y (e): \citet{singh2020plantdoc} y \citet{chang2020tomato}, CC~BY~4.0.}\label{fig:ejemplos}
+\end{figure}
+
+\section{Condiciones de funcionamiento}\label{sec:condiciones}
+
+El sistema se ha entrenado y medido con imágenes como las de PlantVillage
+(\cref{fig:ejemplos}a--b). Sus condiciones de funcionamiento son, por tanto, las de la
+\cref{tab:condiciones}. No se piden al usuario de palabra: las comprueba la regla de «no
+concluyente» (\cref{sec:no-concluyente}), que mira si la máscara de la hoja tiene el tamaño, la
+forma y la posición habituales en PlantVillage. Las pruebas externas mostrarán que, fuera de estas
+condiciones, el sistema no es fiable, y que incluso dentro de ellas no se ha podido demostrar con
+imágenes nuevas (\cref{cap:discusion}).
+
+\begin{table}[H]\centering\small
+\caption{Condiciones de captura de PlantVillage: las únicas en las que se ha medido el sistema.}\label{tab:condiciones}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Condición & Requisito \\\midrule
+Contenido & Una sola hoja o folíolo, centrado y entero dentro de la imagen \\
+Fondo & Uniforme, rodeando la hoja \\
+Iluminación & Difusa, sin sombras duras ni reflejos \\
+Resolución & Cualquiera; se normaliza a 256\,px de lado mayor (\texttt{INTER\_AREA}) \\
+Captura & Similar a la de PlantVillage en enfoque y color \\\bottomrule
+\end{tabularx}
+\end{table}
+
