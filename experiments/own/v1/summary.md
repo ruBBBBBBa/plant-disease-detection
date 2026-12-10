@@ -80,7 +80,7 @@ ningún experimento que aísle el color del residuo del tratamiento o de la cám
   fotografiadas con el móvil son mucho más amarillo-verdosas y saturadas que las de PlantVillage.
   El mismo coeficiente que en PlantVillage separa «más amarillo = más enfermo» empuja aquí a sanas
   hacia `diseased`; es la explicación más probable, pero no está demostrada. Las manchas casi no intervienen (`spot_area_frac` mediano 0,000).
-  Esto ilustra la regla 8 de `AGENTS.md`: no se puede asumir que amarillo = enfermo.
+  Esto ilustra que no se puede asumir que amarillo = enfermo.
 - **Exposición según el fondo (descriptivo, sin veredicto):** la puntuación media por hoja es más
   alta sobre blanco (mediana 11,6) que sobre natural (7,6) y gris oscuro (4,1); 9 de 10 hojas
   puntúan más sobre blanco que sobre gris. Va en el sentido de D037, pero la puntuación **no es la

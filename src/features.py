@@ -217,7 +217,7 @@ def spot_mask(image_bgr: np.ndarray, mask: np.ndarray, cfg: dict) -> np.ndarray:
 
     Unión de amarillento, marrón y oscuro (``tone_masks``), apertura 3×3 para quitar píxeles sueltos
     y componentes de menos de ``min_area`` píxeles fuera. Es **evidencia visual de zonas
-    sospechosas**, no la zona que «mira» el clasificador (regla 8 de ``AGENTS.md``).
+    sospechosas**, no la zona que «mira» el clasificador.
     """
     tones = tone_masks(image_bgr, mask, cfg["tones"])
     candidates = seg.to_mask(tones["yellow"] | tones["brown"] | tones["dark"])

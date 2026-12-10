@@ -1,8 +1,8 @@
 """Guarda del proyecto: prohíbe redes neuronales y modelos preentrenados.
 
-La restricción no negociable de la asignatura (ver PROJECT_CONTEXT.md, sección 1) es no usar
-deep learning en ninguna etapa del sistema. Este test analiza el código del repositorio con
-``ast`` (no con búsquedas de texto, para no dar falsos positivos en comentarios) y los ficheros
+La restricción no negociable de la asignatura (ver docs/proceso/PROJECT_CONTEXT.md, sección 1) es
+no usar deep learning en ninguna etapa del sistema. Este test analiza el código del repositorio
+con ``ast`` (no con búsquedas de texto, para no dar falsos positivos en comentarios) y los ficheros
 ``requirements*.txt``, y falla si encuentra una dependencia o un uso prohibido.
 """
 

@@ -1,2 +1,38 @@
 \chapter{Diccionario de características}\label{anx:caracteristicas}
-\pendiente{Tabla compacta de las 77 columnas agrupadas (nombre, cálculo, rango), a partir de \texttt{docs/FEATURES.md}.}
+
+Las 76 características se calculan dentro de la máscara de la hoja (\nolinkurl{src/features.py};
+parámetros en \nolinkurl{configs/features.json}). Además, se guarda el indicador
+\texttt{mask\_empty}. $H$ se expresa en grados (OpenCV lo guarda en 0--179); $S$ y $V$ en 0--1;
+$L^*$ en 0--100; $a^*$ y $b^*$ con signo.
+% fuente: docs/FEATURES.md; reports/memoria/caracteristicas.json (76 = 3 + 1 + 43 + 22 + 7)
+
+{\small
+\begin{longtable}{@{}>{\raggedright}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.64\linewidth}@{}}
+\toprule
+Nombre & Cálculo \\\midrule\endhead
+\multicolumn{2}{@{}l}{\textbf{Calidad (3): solo para la regla de «no concluyente»}} \\
+\texttt{leaf\_area\_frac} & Píxeles de hoja / píxeles de la imagen \\
+\texttt{border\_touch\_frac} & Fracción de los píxeles del borde de la imagen que son hoja \\
+\texttt{mask\_solidity} & Área / área de la envolvente convexa de la mayor región \\[2pt]
+\multicolumn{2}{@{}l}{\textbf{Diagnóstico (1): no la usa ningún clasificador salvo el control}} \\
+\texttt{sharpness\_laplacian\_var} & Varianza del laplaciano del gris en la máscara erosionada 2\,px \\[2pt]
+\multicolumn{2}{@{}l}{\textbf{Color (43): variantes A y B}} \\
+\texttt{h\_circ\_mean\_deg}, \texttt{h\_circ\_var} & Media circular del tono (grados) y varianza circular, $1-\lVert\bar{\mathbf{u}}\rVert$ \\
+\texttt{s\_mean}, \texttt{s\_std}, \texttt{v\_mean}, \texttt{v\_std} & Media y desviación de $S$ y $V$ \\
+\texttt{l\_mean}, \texttt{l\_std}, \texttt{a\_mean}, \texttt{a\_std}, \texttt{b\_mean}, \texttt{b\_std} & Media y desviación de $L^*$, $a^*$ y $b^*$ \\
+\texttt{h\_hist\_00} \ldots{} \texttt{h\_hist\_11} & Histograma normalizado de $H$ en 12 intervalos de 30° \\
+\texttt{a\_hist\_00} \ldots{} \texttt{a\_hist\_07} & Histograma de $a^*$ en 8 intervalos dentro de $[-27,5]$ (p1--p99 de \emph{train}); los valores de fuera van a los extremos \\
+\texttt{b\_hist\_00} \ldots{} \texttt{b\_hist\_07} & Ídem para $b^*$ dentro de $[1,48]$ \\
+\texttt{frac\_yellow} & Fracción de hoja con $V\ge50$, $S\ge40$ y tono entre 40° y 58° \\
+\texttt{frac\_brown} & Fracción con $V\ge50$, $S\ge40$ y tono por debajo de 40° o desde 320° \\
+\texttt{frac\_dark} & Fracción con $V<15$ (escala 0--255) \\[2pt]
+\multicolumn{2}{@{}l}{\textbf{Textura (22): solo variante A}} \\
+\texttt{glcm\_contrast}, \texttt{glcm\_homogeneity}, \texttt{glcm\_energy}, \texttt{glcm\_correlation} & Propiedades de la GLCM: 32 niveles, distancia 1, media de 0°, 45°, 90° y 135°, sin pares con el fondo \\
+\texttt{lbp\_00} \ldots{} \texttt{lbp\_17} & Histograma LBP uniforme ($P=16$, $R=2$): 17 patrones uniformes y uno «no uniforme», en la máscara erosionada 3\,px \\[2pt]
+\multicolumn{2}{@{}l}{\textbf{Manchas (7): variantes A y B}} \\
+\texttt{spot\_count} & Número de regiones candidatas (8-vecindad, $\ge10$\,px) \\
+\texttt{spot\_area\_frac}, \texttt{spot\_mean\_area\_frac}, \texttt{spot\_max\_area\_frac} & Área total, media y máxima de las regiones / área de la hoja \\
+\texttt{spot\_mean\_solidity} & Media de área / área de la envolvente convexa \\
+\texttt{spot\_mean\_eccentricity} & Media de la excentricidad de la elipse equivalente \\
+\texttt{spot\_mean\_circularity} & Media de $4\pi A/P^2$ \\\bottomrule
+\end{longtable}}

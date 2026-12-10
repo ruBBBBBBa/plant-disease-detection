@@ -1,6 +1,6 @@
 # Bucle de mutación — instrucciones para el agente
 
-Lee también `CLAUDE.md` y `AGENTS.md`: sus reglas siguen valiendo aquí.
+Lee también `docs/proceso/CLAUDE.md` y `docs/proceso/AGENTS.md`: sus reglas siguen valiendo aquí.
 
 ## Objetivo
 

@@ -10,7 +10,7 @@ Encadena lo ya congelado en fases anteriores, sin ajustar nada nuevo:
 
 Como B es un SVM **lineal** sobre características estandarizadas, su puntuación de decisión se
 descompone exactamente en una suma de contribuciones por característica (``linear_contributions``).
-La puntuación **no es una probabilidad** (regla 8 de ``AGENTS.md``).
+La puntuación **no es una probabilidad**: no está calibrada.
 """
 
 from __future__ import annotations

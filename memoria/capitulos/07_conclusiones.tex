@@ -1,3 +1,44 @@
 % Capítulo 7 — Conclusiones.                       Presupuesto: 1 página
 \chapter{Conclusiones y trabajo futuro}\label{cap:conclusiones}
-\pendiente{Tres conclusiones (pipeline explicable sin fugas: B con \ba{} 0,939 en el test equilibrado, A con textura 0,973; ese número no mide diagnóstico general; el sistema sabe cuándo no responder pero, cuando responde fuera de PlantVillage, sigue la captura). Trabajo futuro: datos multifuente, normalizar la nitidez, carta de color, características centradas en lesiones. Qué conceptos de la asignatura se han aplicado.}
+
+\paragraph{Conclusiones.}
+\begin{enumerate}[leftmargin=*]
+\item Se ha construido un detector de hojas de tomate sanas y enfermas solo con visión por
+  computador clásica, explicable de principio a fin y evaluado sin fugas. Combina segmentación por
+  K-means en $(a^*,b^*)$, características de color y manchas y un SVM lineal. En el test interno
+  equilibrado obtiene una \ba{} de 0,939; con textura llegaría a 0,973.
+  % fuente: experiments/classification/exp2/metrics.csv (test_subset)
+\item Ese número no mide la capacidad de diagnóstico en general. En PlantVillage, la nitidez de
+  la foto sola clasifica casi igual, y las tres pruebas externas muestran que el sistema aprendió
+  las condiciones de captura junto con los síntomas.
+\item El sistema sabe cuándo no responder, pero cuando responde fuera de PlantVillage sigue a la
+  captura. Su límite de validez está acotado y documentado (\cref{sec:limitaciones}).
+\end{enumerate}
+
+\paragraph{Trabajo futuro.} Cada línea responde a una limitación observada:
+\begin{enumerate*}[label=(\arabic*)]
+\item medir la especificidad en la condición válida con hojas sanas sin tratar;
+\item características más robustas al color, como la cromaticidad normalizada o los cocientes
+  entre canales, con umbrales reajustados tras normalizar;
+\item entrenar con varias fuentes y hacer las particiones por fuente;
+\item separar automáticamente los folíolos de una hoja compuesta (watershed o contornos), para no
+  depender de la ROI manual;
+\item una segmentación para fondos complejos u oscuros;
+\item las ampliaciones previstas: otras especies, enfermedades concretas y vídeo.
+\end{enumerate*}
+% fuente: docs/DECISIONS.md D057
+
+\paragraph{Conceptos de la asignatura aplicados.}
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item espacios de color HSV y $L^*a^*b^*$ e histogramas (Tema~2, práctica~1)
+\item filtrado gaussiano y morfología matemática (Tema~3, práctica~2)
+\item el laplaciano como medida de nitidez (Tema~4, práctica~3)
+\item umbralización global con Otsu, \emph{clustering} con K-means, watershed, GrabCut y
+  conectividad (Tema~5, práctica~4)
+\item descriptores de región y de textura (Tema~6)
+\item clasificadores kNN, SVM y árboles con validación (Tema~7, práctica~6).
+\end{itemize*}
+A ellos se suman tres técnicas de fuera del temario: la GLCM, el \emph{gray world} y el dHash.
+Pero lo más valioso del proyecto no es una técnica concreta, sino la disciplina de evaluación:
+separar bien los datos, fijar las decisiones antes de mirar el resultado y contar los resultados
+negativos.

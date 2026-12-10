@@ -1,5 +1,5 @@
 # Dependencias del proyecto. Solo visión clásica y ML tradicional:
-# NO añadir torch, tensorflow, keras, onnxruntime ni similares (ver AGENTS.md).
+# NO añadir torch, tensorflow, keras, onnxruntime ni similares (ver tests/test_no_deep_learning.py).
 opencv-contrib-python>=4.8,<5  # el manual de prácticas usa OpenCV 4.x
 numpy>=1.24
 pandas>=2.0

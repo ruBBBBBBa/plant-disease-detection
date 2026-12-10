@@ -1,6 +1,67 @@
 % Capítulo 6 — Discusión.                       Presupuesto: 1,5 páginas
 \chapter{Discusión}\label{cap:discusion}
-\section{Qué ha aprendido el modelo}
-\pendiente{Conectar P2, P3 y P4--P6: rendimiento interno alto pero apoyado en condiciones de captura (nitidez, color global, fondo). Las tres pruebas externas apuntan en la misma dirección.}
+
+\section{Qué ha aprendido el sistema}
+
+Dentro de PlantVillage, el sistema funciona: B obtiene una \ba{} de 0,939 en un test sin fugas, y A,
+0,973 (\cref{tab:test}). Pero P3 mostró que un clasificador con una sola característica de la
+cámara, la nitidez, llega a 0,946. Las tres pruebas externas confirman que esa huella de la captura
+no es un detalle:
+% fuente: experiments/classification/exp2/metrics.csv (test_subset)
+\begin{itemize}[leftmargin=*]
+\item En \textbf{PlantDoc}, la mayoría de las imágenes ni siquiera se parecen a una hoja de
+  PlantVillage, y la regla las rechaza. Entre las que se analizan, el sistema está al nivel del
+  azar.
+\item En las \textbf{fotos propias}, con folíolos aislados y bien segmentados, casi todo sale
+  \clase{diseased}. Las contribuciones señalan el color global de la cámara del móvil, fuera del
+  rango de PlantVillage.
+\item En \textbf{Taiwán}, el error cambia con el tipo de fondo, y normalizar el color con
+  \emph{gray world} no lo corrige.
+\end{itemize}
+Las tres apuntan en la misma dirección: el clasificador aprendió a separar las condiciones de
+captura de las sanas y de las enfermas de PlantVillage (nitidez, color, fondo) tanto como los
+síntomas. Es el mismo fenómeno que describen \citet{mohanty2016using} y
+\citet{noyan2022uncovering} con otras técnicas. Que un enfoque clásico y explicable caiga en él
+indica que es un problema de los datos, no solo de las redes profundas.
+
+Dos partes del diseño sí cumplieron su función:
+\begin{itemize}[leftmargin=*]
+\item \textbf{La regla de «no concluyente».} Rechazar el 77\,\% de PlantDoc es mejor que
+  responder a ciegas, y en PlantVillage solo descarta el 2,3\,\%.
+\item \textbf{El clasificador lineal.} Sus contribuciones permitieron formular una hipótesis
+  concreta sobre el fallo de las fotos propias, el último intervalo del histograma de $b^*$, y
+  contrastarla después en Taiwán. Con un modelo opaco solo se habría sabido que fallaba.
+\end{itemize}
+% fuente: experiments/external/plantdoc_v1/summary.md (77,4 %); configs/external.json (2,3 %);
+%         experiments/own/v1/summary.md (b_hist_07); experiments/external/taiwan_v1/summary.md (H9)
+
 \section{Limitaciones y límite de validez}\label{sec:limitaciones}
-\pendiente{Límite de validez explícito. Limitaciones: referencia de segmentación imperfecta (pierde necrosis oscura e incluye fondo azulado, \cref{fig:referencia}), 5345 de las 18\,160 imágenes de PlantVillage excluidas por no conocer su hoja (29,4\,\%), una sola planta en las fotos propias, factor de confusión del tratamiento.}
+
+% fuente: docs/DECISIONS.md D056 (límite de validez, decidido al cerrar el proyecto)
+\destacado{\textbf{Límite de validez.} El sistema solo produce resultados interpretables con un
+folíolo aislado sobre fondo liso, en condiciones de captura similares a las de PlantVillage. En
+tres conjuntos externos (PlantDoc, fotos propias y Taiwán), sus decisiones dependen más de las
+condiciones de captura (fondo, color, nitidez) que de los síntomas, y su especificidad en la
+condición válida no se ha podido demostrar. Las métricas internas altas (\ba{} entre 0,94 y 0,97)
+están influidas por sesgos de captura de PlantVillage y no deben interpretarse como capacidad de
+diagnóstico en condiciones reales.}
+
+Además de ese límite, hay limitaciones concretas que matizan los resultados:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Referencia de segmentación imperfecta.} La versión \emph{segmented} de PlantVillage
+  pierde la necrosis oscura y a veces incluye fondo (\cref{fig:referencia}), así que el IoU mide en
+  parte sus propios errores.
+\item \textbf{Datos de PlantVillage excluidos.} Se excluyeron \num{5345} de las \num{18160}
+  imágenes (29,4\,\%) por no conocer su hoja, entre ellas 592 sanas, la clase escasa, y todo el
+  virus del mosaico.
+  % fuente: reports/data/split_summary.md (excluidas por motivo)
+\item \textbf{Control de nitidez incompleto.} Ningún suavizado de la rejilla igualó la nitidez
+  de las clases, así que P3 mide el sesgo, pero no lo elimina.
+\item \textbf{Pocas sanas externas.} PlantDoc tiene 63 sanas, de las que solo 16 son concluyentes,
+  y Taiwán no tiene ninguna sana sobre fondo liso. La especificidad en la condición válida está sin
+  medir.
+\item \textbf{Fotos propias limitadas.} Son de una sola planta, un móvil y una sesión, y todas las
+  hojas llevaban el residuo de un tratamiento, un factor de confusión que no se puede separar del
+  color.
+\end{itemize}
+% fuente: experiments/external/plantdoc_v1/summary.md (limitaciones); experiments/own/v1/summary.md

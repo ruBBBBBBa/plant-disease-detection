@@ -4,7 +4,7 @@
 
 ## Variantes de máscara frente a sombras (D019)
 
-Criterio fijado de antemano (`docs/tasks/T04-caracteristicas.md`): AUC de la fracción de píxeles oscuros (V < 60) entre sanas y late/early blight; desempate por simplicidad salvo mejora ≥ 0.01. `dark_px_removed_blight`: fracción media de píxeles oscuros de la máscara (a) que la variante quita en hojas de blight (pérdida de lesión). Las columnas `posthoc_auc_blight_v30/v15` repiten el criterio con V < 30 y V < 15: son un **análisis de sensibilidad posterior**, no intervienen en la elección.
+Criterio fijado de antemano (`docs/proceso/tareas/T04-caracteristicas.md`): AUC de la fracción de píxeles oscuros (V < 60) entre sanas y late/early blight; desempate por simplicidad salvo mejora ≥ 0.01. `dark_px_removed_blight`: fracción media de píxeles oscuros de la máscara (a) que la variante quita en hojas de blight (pérdida de lesión). Las columnas `posthoc_auc_blight_v30/v15` repiten el criterio con V < 30 y V < 15: son un **análisis de sensibilidad posterior**, no intervienen en la elección.
 
 | variant | auc_healthy_vs_blight | auc_healthy_vs_diseased | median_dark_healthy | median_dark_blight | dark_px_removed_blight | posthoc_auc_blight_v30 | posthoc_auc_blight_v15 |
 |---|---|---|---|---|---|---|---|

@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         "Las diferencias de sesgo son descriptivas, no pruebas de causalidad.",
         "",
     ]
-    task = REPO_ROOT / "docs/tasks/T05-clasificacion-evaluacion.md"
+    task = REPO_ROOT / "docs/proceso/tareas/T05-clasificacion-evaluacion.md"
     task.write_text(task.read_text().split("## Entrega", 1)[0] + "\n".join(lines))
     decisions = REPO_ROOT / "docs/DECISIONS.md"
     marker = "### Repetición excepcional de test (T05)"

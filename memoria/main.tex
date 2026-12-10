@@ -31,7 +31,7 @@
 \definecolor{grisfondo}{HTML}{F4F5F1}
 
 % --- Tablas, números y figuras --------------------------------------
-\usepackage{booktabs,tabularx,multirow}
+\usepackage{booktabs,tabularx,multirow,longtable}
 \usepackage[locale=FR,group-minimum-digits=4]{siunitx} % coma decimal: \num{0.977} -> 0,977
 \usepackage{graphicx}
 \graphicspath{{figuras/}}
@@ -82,6 +82,10 @@
 \newcommand{\pendiente}[1]{\par{\setlength{\parfillskip}{0pt}\noindent\setlength{\fboxsep}{5pt}%
   \colorbox{ambar!10}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
   \small\color{ambar!80!black}\textbf{Pendiente.} #1\end{minipage}}\par}}
+
+% Recuadro verde para la única afirmación destacada de la memoria (límite de validez).
+\newcommand{\destacado}[1]{\par{\setlength{\parfillskip}{0pt}\noindent\setlength{\fboxsep}{6pt}%
+  \colorbox{verdehoja!8}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\par}}
 
 % --- Datos de portada ------------------------------------------------
 \newcommand{\titulo}{Detección de hojas de tomate sanas y enfermas\\ con visión por computador clásica}
