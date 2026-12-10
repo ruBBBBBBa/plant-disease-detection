@@ -6,7 +6,7 @@
 \section{Conjuntos de datos y etiquetas}\label{sec:datasets}
 
 Se usan cuatro fuentes (\cref{tab:datasets}). Con PlantVillage se entrena y se ajusta. Las
-otras tres, capturadas en condiciones distintas, nos sirven como prueba externa.
+otras tres, capturadas en condiciones distintas, sirven como prueba externa.
 
 % fuente: reports/audit/plantvillage/summary.md (18160 ficheros, 256x256, 1591 sanas);
 %         experiments/external/plantdoc_v1/summary.md (743: 63 sanas, 680 enfermas);
@@ -45,9 +45,9 @@ moho foliar       & 952  & 952  & virus del mosaico      & 373  & 0 \\\midrule
 
 \section{Fugas de datos y particiones agrupadas por hoja}\label{sec:fugas}
 
-Existe \emph{fuga de datos} cuando el modelo, al entrenarse, ve información de las imágenes con las
+Hay \emph{fuga de datos} cuando el modelo, al entrenarse, ve información de las imágenes con las
 que luego se le evalúa: la métrica sale más alta de lo que sería con imágenes nuevas, un error
-muy frecuente en \emph{Machine Learning} \citep{kapoor2023leakage}. Tenemos un riesgo concreto en PlantVillage; cada hoja física
+muy frecuente en \emph{Machine Learning} \citep{kapoor2023leakage}. Existe un riesgo concreto en PlantVillage; cada hoja física
 se fotografió entre tres y cuatro veces (mediana, 4; \cref{fig:particiones}b).
 % fuente: reports/audit/plantvillage/summary.md (imgs_per_leaf_min 3, mediana 4, máx. 4)
 Si las imágenes se reparten al azar, fotos de la misma hoja acaban en entrenamiento y en test, y el
@@ -55,8 +55,9 @@ test premia reconocer la hoja, no detectar la enfermedad. Por eso no se reparte 
 entrenamiento, ninguna de sus fotos puede aparecer en validación ni en test.
 
 \paragraph{Identificar la hoja.} PlantVillage publica un mapa de imágenes a hojas que cubre el
-62,8\,\% del conjunto; las \num{1404} imágenes de mancha diana, que no aparecen en el mapa, se recuperan
-porque su numeración coincide con la original. Las \num{5345} imágenes restantes (29,4\,\%),
+62,8\,\% del conjunto. Las \num{1404} imágenes de mancha diana no aparecen en el mapa con su
+nombre: las recuperé emparejando su numeración con la del mapa y comprobé a ojo que cada grupo es
+la misma hoja (\cref{fig:particiones}b). Las \num{5345} imágenes restantes (29,4\,\%),
 entre ellas todo el virus del mosaico, se excluyen: asignarles una hoja inventada crearía
 justo la fuga que se quiere evitar.
 % fuente: reports/audit/plantvillage/summary.md (with_leaf_id 11411/18160 = 62,8 %);
@@ -66,7 +67,8 @@ justo la fuga que se quiere evitar.
 el \emph{difference hash} (dHash), una técnica no vista en clase: la imagen se reduce a
 $9\times8$ píxeles en gris y cada píxel se compara con su vecino, lo que da una huella de
 64 bits que apenas cambia al recomprimir la imagen o alterar ligeramente el brillo. Dos imágenes
-a distancia de Hamming $\le 2$ se tratan como la misma.
+a distancia de Hamming $\le 2$ se tratan como la misma. Descarté el umbral 4 porque juntaba hojas
+distintas: 14 grupos mezclaban enfermedades.
 % fuente: src/manifest.py (dhash, también duplicados exactos por SHA-1); docs/DECISIONS.md D012
 %         (con umbral 4, 14 grupos mezclaban enfermedades); split_summary.md (0 pares entre splits)
 
@@ -133,14 +135,15 @@ enfermedad, que necesita más ejemplos de cada una.
 hiperparámetros, estos últimos mediante validación cruzada de cinco pliegues agrupada por hoja.
 Con \emph{val} se elige entre métodos y modelos. El \emph{test} se evalúa al final, con el código
 congelado y el commit registrado, para medir el sistema sin que haya influido en ninguna
-decisión. Hubo una única repetición, documentada: la primera evaluación tenía un error en el
-cálculo de los intervalos y en el tratamiento de las máscaras vacías, así que se invalidó y se
-repitió con los modelos y la elección ya fijados. Las pruebas externas siguen una regla aún más
+decisión. Solo tuve que repetir esa evaluación una vez, y lo dejé documentado: la primera tenía un
+error en el cálculo de los intervalos y en el tratamiento de las máscaras vacías, así que la
+invalidé y volví a evaluar con los modelos y la elección ya fijados. Las pruebas externas siguen
+una regla aún más
 estricta: sus hipótesis se escribieron antes de procesar ninguna imagen y se evaluaron una sola vez.
 % fuente: docs/DECISIONS.md (protocolo; «Repetición excepcional» de exp1);
 %         configs/classification.json (cv_folds = 5)
 
-\paragraph{Métricas.} Con clases desequilibradas, la exactitud (\emph{accuracy})engaña. En el test completo, un
+\paragraph{Métricas.} Con clases desequilibradas, la exactitud (\emph{accuracy}) engaña. En el test completo, un
 clasificador que dijera siempre \clase{diseased} acertaría el 92,2\,\% sin distinguir nada.
 % fuente: reports/data/split_summary.md (test: 148 sanas, 1752 enfermas); 1752/1900 = 92,2 %
 La métrica principal es la \ba{} (BA), la media de los aciertos en cada clase:

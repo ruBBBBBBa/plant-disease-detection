@@ -113,7 +113,7 @@ marrones, amarillas o negras, y un umbral de verde tiende a recortarlas.
 Se compararon cinco métodos clásicos (\cref{tab:metodos-seg}), todos seguidos del mismo
 postprocesado (\cref{sec:postprocesado}). Sus parámetros se ajustaron con 270 imágenes de
 \emph{train} (30 por clase) con un criterio fijado de antemano: la media de dos medidas frente a
-la versión \emph{segmented} de PlantVillage, que se usa como referencia.
+la versión \emph{segmented} de PlantVillage, que se usa como referencia. Las dos medidas son:
 \begin{itemize*}[label={},itemjoin={;\ }]
 \item el IoU, que mide el solape con esa referencia
 \item la \emph{cobertura no verde}, la fracción de sus píxeles no verdes (donde suelen estar los
@@ -165,7 +165,7 @@ de 0,749 a 0,526. K-means se inicializa con \emph{k-means++} y 3 reinicios, y se
 %         src/segmentation.py (sample=4000, KMEANS_PP_CENTERS, 3 intentos, semilla 42)
 
 \paragraph{Qué clúster es fondo.} K-means agrupa, pero no dice qué es cada grupo. La primera regla
-probada, «el fondo es el clúster menos saturado», fallaba cuando la iluminación partía el fondo en
+que probé, «el fondo es el clúster menos saturado», fallaba cuando la iluminación partía el fondo en
 dos clústeres (zona iluminada y sombra), con un IoU de 0,54. La regla final usa la geometría de la
 foto: la hoja está centrada y el fondo la rodea, así que es fondo todo clúster que ocupe al menos
 el 30\,\% de los píxeles del borde de la imagen (y siempre el que más ocupe). Los valores entre el
@@ -284,8 +284,9 @@ el temario no desarrolla como tales, pero que se pueden construir con los filtro
   vecinos nunca toque el fondo.
 \end{itemize}
 La distancia y los parámetros $P$ y $R$ se eligieron con \emph{train} por la separación media
-entre clases. Ese criterio premia lo que más separa, y buena parte de esa separación resultó ser
-nitidez de la foto, no síntoma (\cref{sec:p3}). La textura solo entra en la variante~A.
+entre clases. Ese criterio premia lo que más separa, y solo más tarde descubrí que buena parte de
+esa separación era nitidez de la foto, no síntoma (\cref{sec:p3}). La textura solo entra en la
+variante~A.
 % fuente: reports/features/tuning_train.md (GLCM d = 1, 0,4286 frente a 0,4205 y 0,4052;
 %         LBP (16, 2) 0,397 frente a 0,3869 y 0,3805); src/features.py (glcm_features, lbp_features)
 
@@ -365,15 +366,15 @@ todo junto.
 % fuente: experiments/classification/exp2/summary.md (val BA combinadas+svm_lineal 0,9595;
 %         textura+svm_lineal 0,9595); docs/DECISIONS.md D025, D026, D030
 
-\paragraph{Por qué la solución es B.} Al analizar las características se vio que la nitidez
-separaba las clases casi tan bien como la textura (\cref{sec:p3}). Antes de las pruebas externas
-se fijaron entonces variantes alternativas, y la que se conserva es
+\paragraph{Por qué la solución es B.} Al analizar las características vi que la nitidez
+separaba las clases casi tan bien como la textura (\cref{sec:p3}). Por eso, antes de las pruebas
+externas, fijé variantes alternativas y me quedé con
 \textbf{B}: color + manchas, 50 características, con SVM lineal ($C=1$; BA de \emph{val} 0,946).%
 \footnote{También se fijó C: color + manchas sin la dispersión de $L^*$ ni la de $V$, con SVM RBF
 (BA de \emph{val} 0,953), y su versión lineal, para comprobar si esas dos medidas eran huella de
 la captura. C no se evaluó en el test interno; en PlantDoc no se distinguió de A ni de B
 (\cref{sec:p4}).}
-B se eligió por principio, no por un resultado externo: no usa la textura ni ninguna medida que
+Elegí B por principio, no por un resultado externo: no usa la textura ni ninguna medida que
 dependa directamente de la nitidez, y sus coeficientes lineales se pueden explicar. El coste es
 una BA interna algo menor (\cref{sec:p2}).
 % fuente: experiments/classification/exp2/cv_parameters.json (color_manchas svm_lineal C = 1);
@@ -416,8 +417,8 @@ Cualquiera, o máscara vacía & & 2.3 \\\bottomrule
 \end{tabular}
 \end{table}
 
-Los percentiles son amplios a propósito: con los percentiles 1 y 99 de \emph{train}, la revisión
-visual mostró que solo se marcaban hojas enfermas cuya forma irregular es el propio síntoma. Por
+Los percentiles son amplios a propósito: con los percentiles 1 y 99 de \emph{train}, al revisar
+las imágenes vi que solo se marcaban hojas enfermas cuya forma irregular es el propio síntoma. Por
 eso la regla no se aplica a las métricas internas de PlantVillage, sino a la herramienta y a las
 pruebas externas. Es un detector de condiciones de captura, no de enfermedad: dice cuándo el
 sistema sale de las condiciones de la \cref{tab:condiciones}.

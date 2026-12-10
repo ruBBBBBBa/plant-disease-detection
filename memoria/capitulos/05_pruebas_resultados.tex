@@ -99,7 +99,7 @@ A & 0,973 [0,953; 0,990] & 0,966 [0,933; 0,994] & 0,980 & 0,995 \\\bottomrule
 \end{table}
 
 En el test (\cref{tab:test}), los intervalos de A y B se solapan. A con núcleo RBF habría llegado
-a 0,990, pero el modelo estaba elegido con \emph{val} y no se cambió.
+a 0,990, pero el modelo ya estaba elegido con \emph{val} y no lo cambié.
 % fuente: experiments/classification/exp2/metrics.csv (test_subset, combinadas, svm_rbf 0,9899)
 Por enfermedad (\cref{tab:enfermedad}, análisis descriptivo posterior), B falla sobre todo en la
 araña roja y en la mancha diana, que apenas producen regiones de tono anómalo. Entre los falsos
@@ -159,7 +159,7 @@ el fondo. Las pruebas externas lo comprueban.
 % fuente: experiments/external/plantdoc_v1/summary.md y tables.md
 PlantDoc tiene 743 imágenes de campo (63 sanas). La regla de «no concluyente» rechaza el 77,4\,\%,
 frente al 2,3\,\% de PlantVillage. Los motivos son, sobre todo, un área de hoja fuera de rango
-(49,7\,\%) y la solidez (39,9\,\%). En una muestra revisada a mano de 48 rechazadas, 28 son
+(49,7\,\%) y la solidez (39,9\,\%). Revisé a mano una muestra de 48 rechazadas, y 28 eran
 segmentaciones fallidas: varias hojas, plantas enteras o fondos complejos que K-means no separa.
 Con las 168 que sí se analizan, B obtiene una \ba{} de 0,508, la del azar: acierta 1 de las 16
 sanas y llama enfermas a casi todas (\cref{tab:externas}). A y las demás variantes dan lo mismo,
@@ -181,7 +181,7 @@ borde.}\label{fig:dominio}\end{figure}
 \section{P5: fotos propias}\label{sec:p5}
 
 % fuente: experiments/own/v1/summary.md (tasas por fondo y modo; H4-H6; contribuciones)
-Para controlar las condiciones, se fotografiaron con el móvil 10 hojas compuestas sanas de una
+Para controlar las condiciones, fotografié con mi móvil 10 hojas compuestas sanas de una
 planta, cada una sobre fondo blanco, gris oscuro y natural: 30 fotos con 97 folíolos. Las
 hipótesis H4--H6 preguntaban qué fondo y qué modo fallan más. En modo automático, el 80\,\% de las
 fotos son no concluyentes, porque la hoja compuesta ocupa poco de la imagen, y el resto son falsos
@@ -193,9 +193,9 @@ La explicación más probable está en las contribuciones (\cref{tab:contribucio
 móvil son mucho más amarillo-verdosas que las de PlantVillage: en un folíolo típico, $b^*$ medio
 vale 63,6, por encima del rango del histograma ajustado con \emph{train} (hasta 48), y el 97,6\,\%
 de los píxeles caen en el último intervalo. El mismo peso que en PlantVillage asocia «más amarillo»
-con «enferma» empuja aquí las hojas sanas hacia \clase{diseased}. No está demostrado, porque
-todas las hojas tenían además el residuo blanco de un tratamiento y no se puede separar su
-efecto. Ilustra bien por qué no se puede suponer que amarillo sea enfermo.
+con «enferma» empuja aquí las hojas sanas hacia \clase{diseased}. No he podido demostrarlo:
+todas las hojas tenían además el residuo blanco de un tratamiento, y su efecto no se puede
+separar. Ilustra bien por qué no se puede suponer que amarillo sea enfermo.
 % fuente: experiments/own/v1/summary.md (c01_gris f1: b* 63,6; 97,6 % en b_hist_07; contribuciones)
 
 % fuente: experiments/own/v1/figures/c01_gris_roi.jpg (paneles sin el texto)
@@ -225,8 +225,8 @@ efecto. Ilustra bien por qué no se puede suponer que amarillo sea enfermo.
 \section{P6: dataset de Taiwán y normalización de color}\label{sec:p6}
 
 % fuente: experiments/external/taiwan_v1/summary.md y tables.md
-El conjunto de Taiwán (622 imágenes, 106 sanas) se anotó a ciegas por tipo de imagen y fondo,
-sin ver la clase. Se probaron dos hipótesis nuevas:
+Anoté el tipo de imagen y el fondo de las 622 imágenes del conjunto de Taiwán (106 sanas) sin
+ver su clase. Se probaron dos hipótesis nuevas:
 \begin{itemize}[leftmargin=*]
 \item \textbf{H7}: las imágenes como las de PlantVillage (un folíolo sobre fondo liso) se analizan
   más. Se apoya: la cobertura de las enfermas es 0,626 en esa condición y 0,233 en el resto

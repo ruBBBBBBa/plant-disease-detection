@@ -3,7 +3,7 @@
 
 \paragraph{Conclusiones.}
 \begin{enumerate}[leftmargin=*]
-\item Se ha construido un detector de hojas de tomate sanas y enfermas solo con visión por
+\item He construido un detector de hojas de tomate sanas y enfermas solo con visión por
   computador clásica, explicable de principio a fin y evaluado sin fugas. Combina segmentación por
   K-means en $(a^*,b^*)$, características de color y manchas y un SVM lineal. En el test interno
   equilibrado obtiene una \ba{} de 0,939; con textura llegaría a 0,973.
@@ -28,7 +28,7 @@
 \end{enumerate*}
 % fuente: docs/DECISIONS.md D057
 
-\paragraph{Conceptos de la asignatura aplicados.}
+\paragraph{Conceptos de la asignatura aplicados.} Del temario he usado:
 \begin{itemize*}[label={},itemjoin={;\ }]
 \item espacios de color HSV y $L^*a^*b^*$ e histogramas (Tema~2, práctica~1)
 \item filtrado gaussiano y morfología matemática (Tema~3, práctica~2)
@@ -39,6 +39,7 @@
 \item clasificadores kNN, SVM y árboles con validación (Tema~7, práctica~6).
 \end{itemize*}
 A ellos se suman tres técnicas de fuera del temario: la GLCM, el \emph{gray world} y el dHash.
-Pero lo más valioso del proyecto no es una técnica concreta, sino la disciplina de evaluación:
-separar bien los datos, fijar las decisiones antes de mirar el resultado y contar los resultados
+
+Lo que más me llevo del proyecto no es una técnica concreta, sino una forma de evaluar: separar
+bien los datos, fijar las decisiones antes de mirar el resultado y contar también los resultados
 negativos.
