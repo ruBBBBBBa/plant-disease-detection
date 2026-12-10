@@ -59,7 +59,9 @@ Los datasets no se versionan. Fuentes, licencias y órdenes de descarga (solo to
 - **PlantVillage**: entrenamiento, validación y test interno, con particiones agrupadas por hoja.
 - **PlantDoc** y **Taiwán** (Mendeley Data, DOI 10.17632/ngdgg79rzb.1): pruebas externas, ambas
   CC BY 4.0.
-- **Fotos propias**: prueba externa con folíolos sanos sobre tres fondos.
+- **Fotos propias**: prueba externa con folíolos sanos sobre tres fondos. Por tamaño no van en el
+  zip de la entrega: [`fotos-propias.zip`](https://drive.google.com/file/d/1ZXDJwREhnBb0r7hUxy9u5xIlbPC2wk8c/view) en Drive; se descomprime junto a
+  `plant-disease-detection/` y las deja en `data/raw/own/`.
 
 Cada script documenta sus opciones con `--help`. El orden para regenerar cada resultado está en
 el anexo B de la memoria, y las decisiones tomadas, con su motivo, en
