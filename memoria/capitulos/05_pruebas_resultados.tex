@@ -49,25 +49,25 @@ Otsu & 0.940 & 0.919 & 0.687 \\
   \caption{Defectos de la referencia de PlantVillage (train): (a) necrosis oscura perdida, (b) lesión del borde recortada, (c) hoja incompleta y (d) fondo azulado incluido. En cada caso: imagen, versión \emph{segmented} y máscara de referencia.}\label{fig:referencia}
 \end{figure}
 
-\section{P2: clasificación en PlantVillage}
+\section{P2: clasificación en PlantVillage}\label{sec:p2}
 \pendiente{Tabla por grupo de características con SVM lineal (val). B (solución) y A (comparación) en el test equilibrado: \num{0.939} [\num{0.889}; \num{0.979}] y \num{0.973} [\num{0.953}; \num{0.990}]; C y C\_lineal en nota al pie (C solo se evaluó en val). Recall por enfermedad de B en el test completo como análisis descriptivo posterior (\nolinkurl{reports/memoria/recall_enfermedad.json}). Figura de errores de B en el test equilibrado con comentario.}
 % fuente: reports/memoria/figuras.json (errores_B_test.jpg)
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{errores_B_test}
 \caption{Errores de B en el test equilibrado: arriba, cuatro falsos negativos; abajo, cuatro falsos positivos (al azar). Entre paréntesis, la puntuación del SVM (no es una probabilidad). Amarillo: hoja; magenta: regiones candidatas.}\label{fig:errores}\end{figure}
 
-\section{P3: controles del sesgo de nitidez}
+\section{P3: controles del sesgo de nitidez}\label{sec:p3}
 \pendiente{AUC de la nitidez 0,014 (medianas 20\,112 frente a 952--9\,311). Solo nitidez: 0,946 en test. Textura suavizada ($\sigma=3$): 0,956 $\to$ 0,861; $\sigma = 3$ se forzó porque ningún valor de la rejilla cumplió el criterio (tras suavizar, AUC de la nitidez 0,161): el control reduce el sesgo, no lo elimina.}
 % fuente: reports/memoria/nitidez.json; experiments/classification/exp2/metrics.csv
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{nitidez}
 \caption{(a) Nitidez dentro de la hoja por clase en train (escala logarítmica). (b) \ba{} en el test equilibrado de cada grupo de características con el mismo SVM lineal, con su IC del 95\,\%.}\label{fig:nitidez}\end{figure}
 
-\section{P4: PlantDoc}
+\section{P4: PlantDoc}\label{sec:p4}
 \pendiente{Cobertura 22,6\,\%; \ba{} total y solo concluyentes por variante (B: 0,115 y 0,508). H1--H3 en una frase. Figura de cambio de dominio.}
 % fuente: copia de experiments/external/plantdoc_v1/domain_shift.png
 \begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{dominio_plantdoc}
 \caption{Distribución de seis medidas en PlantVillage (train) y PlantDoc.}\label{fig:dominio}\end{figure}
 
-\section{P5: fotos propias}
+\section{P5: fotos propias}\label{sec:p5}
 \pendiente{93 \clase{diseased}, 2 \clase{healthy}, 2 no concluyentes (modo ROI, variante B); 80\,\% no concluyente en modo automático. Efecto techo en H4--H6 (una frase). Contribuciones medias en tabla (\nolinkurl{experiments/own/v1/contributions_B_roi.csv}); residuo del tratamiento como factor de confusión. Exploratorio, sin ICC: fondo blanco con mayor puntuación en 8 de 10 hojas.}
 % fuente: experiments/own/v1/figures/c01_gris_roi.jpg (paneles sin el texto)
 \begin{figure}[H]\centering
@@ -77,7 +77,7 @@ Otsu & 0.940 & 0.919 & 0.687 \\
   \caption{Folíolo sano de una foto propia (fondo gris oscuro) que B clasifica como enfermo.}\label{fig:own}
 \end{figure}
 
-\section{P6: dataset de Taiwán y normalización de color}
+\section{P6: dataset de Taiwán y normalización de color}\label{sec:p6}
 \pendiente{Anotación ciega por tipo y fondo; ninguna sana con fondo simple. Tabla A/B/B$'$ (total y concluyentes). Cobertura 36\,\%. H7 apoyada (0,394 [0,310; 0,477]); H8 derivada; H9 no concluyente ($-0{,}029$ [$-0{,}057$; $0{,}002$]). 41 de 124 enfermas concluyentes en \emph{leaflet + simple} llamadas sanas. Cerrar con la tabla resumen de las pruebas externas.}
 % fuente: experiments/external/taiwan_v1/grid_B_leaflet_simple.jpg (celdas 1, 2, 9 y 10)
 \begin{figure}[H]\centering\includegraphics[width=0.8\linewidth]{taiwan_leaflet_simple}

@@ -215,23 +215,210 @@ queda en el rango típico de \emph{train} y \emph{val}.
 %         (margen 0,1: mediana leaf_area_frac 0,429 en [0,376; 0,474])
 
 \section{Características}\label{sec:caracteristicas}
-\pendiente{Introducción: 76 características más el indicador \texttt{mask\_empty} (\nolinkurl{reports/memoria/caracteristicas.json}), todas dentro de la máscara; B usa 50 (color y manchas), A 72 (con textura); las 3 de calidad solo alimentan la regla de «no concluyente». Diccionario completo en el \cref{anx:caracteristicas}. No se supone que verde = sano.}
-\subsection{Color}
-\pendiente{HSV y Lab, media circular de H (escala 0--179 de OpenCV), histogramas, fracciones de amarillo/marrón/oscuro con sus umbrales.}
+
+De cada máscara se calculan 76 características numéricas, todas dentro de la hoja, más un
+indicador de máscara vacía (\cref{tab:familias}; diccionario completo en el
+\cref{anx:caracteristicas}). Ninguna supone que verde sea sano: los umbrales de color se fijan con
+los píxeles sanos de \emph{train} y es el clasificador quien pondera.
+% fuente: reports/memoria/caracteristicas.json (3 + 1 + 43 + 22 + 7 = 76; indicador mask_empty)
+
+% fuente: reports/memoria/caracteristicas.json; src/training.py (FEATURE_GROUPS)
+\begin{table}[H]\centering\small
+\caption{Familias de características y quién las usa.}\label{tab:familias}
+\begin{tabularx}{\linewidth}{@{}l S[table-format=2.0] X >{\raggedright\arraybackslash}p{0.2\linewidth}@{}}\toprule
+Familia & {Nº} & Qué describe & Uso \\\midrule
+Color    & 43 & Tono, saturación, brillo y color medios y su dispersión; histogramas de $H$, $a^*$ y $b^*$; fracción de hoja amarilla, marrón y oscura & Variantes A y B \\
+Manchas  & 7  & Número, tamaño y forma de las regiones de tono anómalo & Variantes A y B \\
+Textura  & 22 & Matriz de coocurrencia (4) e histograma LBP (18) del gris & Variante A \\
+Calidad  & 3  & Área, contacto con el borde y solidez de la máscara & Regla de «no concluyente» \\
+Nitidez  & 1  & Varianza del laplaciano & Diagnóstico del sesgo \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Color}\label{sec:color}
+
+Se usan dos espacios del Tema~2, HSV y $L^*a^*b^*$, que separan el color del brillo. De cada canal
+se toman la media y la desviación dentro de la hoja. El tono necesita un trato especial porque es un ángulo: dos marrones rojizos a 2° y 358°
+están juntos, pero su media aritmética, 180°, es cian. Por eso se usa la \textbf{media circular}.
+Cada tono $h_i$ se trata como un vector unitario y se toma el ángulo de la media de esos vectores:
+\begin{equation*}
+\bar h=\operatorname{atan2}\Bigl(\textstyle\sum_i \sin h_i,\ \sum_i \cos h_i\Bigr),
+\qquad \text{varianza circular} = 1-\bigl\lVert \tfrac1n\textstyle\sum_i(\cos h_i,\sin h_i)\bigr\rVert .
+\end{equation*}
+Antes, el tono se pasa a grados desde la escala 0--179 de OpenCV, que los guarda divididos entre
+dos. Además, se guardan histogramas normalizados:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item de $H$, en 12 intervalos de 30°
+\item de $a^*$ y de $b^*$, en 8 intervalos dentro de $[-27,5]$ y $[1,48]$, los percentiles 1 y
+  99 de \emph{train}. Los valores de fuera caen en el primer o el último intervalo, lo que volverá
+  a importar con las fotos propias (\cref{sec:p5}).
+\end{itemize*}
+Por último, tres fracciones de la hoja describen tonos anómalos:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item \textbf{amarilla}, con tono entre 40° y 58°
+\item \textbf{marrón}, con tono por debajo de 40° o desde 320°
+\item \textbf{oscura}, con $V<15$ sobre 255.
+\end{itemize*}
+El tono solo cuenta si el píxel es claro y saturado ($V\ge50$, $S\ge40$), porque en un píxel
+oscuro o gris es ruido. Los límites de 58° y de $V$ son los percentiles 1 del tono y del brillo
+de los píxeles sanos de \emph{train}. Oscuro tampoco implica enfermo: en \emph{train}, las hojas
+sanas tienen \emph{más} píxeles oscuros, por sus sombras.
+% fuente: docs/FEATURES.md y configs/features.json (tones: h_green_min 29, h_brown_yellow 20,
+%         v_dark 15; hist_ranges a [-27, 5], b [1, 48]); reports/features/features_train.md
+%         (frac_dark AUC 0,206: las sanas tienen más)
+
 \subsection{Textura}
-\pendiente{GLCM (32 niveles, $d=1$, fondo eliminado) y LBP uniforme ($P=16$, $R=2$, máscara erosionada). Relación con la textura y los descriptores binarios del Tema 6.}
+
+La textura del Tema~6 se describe con filtros de Gabor. Aquí se usan dos descriptores clásicos que
+el temario no desarrolla como tales, pero que se pueden construir con los filtros del Tema~6 y la práctica~3:
+\begin{itemize}[leftmargin=*]
+\item La \textbf{matriz de coocurrencia} (GLCM) \citep{haralick1973textural} cuenta cuántas
+  veces aparece cada par de niveles de gris a una distancia dada (aquí, 32 niveles, distancia 1,
+  cuatro direcciones). De ella salen el contraste, la homogeneidad, la energía y la correlación.
+  El fondo se lleva al nivel 0 y se borran su fila y su columna, de modo que no cuenta ningún par
+  hoja--fondo.
+\item El \textbf{patrón binario local} uniforme (LBP) \citep{ojala2002multiresolution}, que en
+  clase aparece como descriptor de caras (Tema~7). Compara cada píxel con 16 vecinos sobre un
+  círculo de radio 2 y resume la hoja en un histograma de 18 patrones: zonas planas, bordes,
+  esquinas, puntos. Solo se evalúa en la máscara erosionada 3 píxeles, para que el círculo de
+  vecinos nunca toque el fondo.
+\end{itemize}
+La distancia y los parámetros $P$ y $R$ se eligieron con \emph{train} por la separación media
+entre clases. Ese criterio premia lo que más separa, y buena parte de esa separación resultó ser
+nitidez de la foto, no síntoma (\cref{sec:p3}). La textura solo entra en la variante~A.
+% fuente: reports/features/tuning_train.md (GLCM d = 1, 0,4286 frente a 0,4205 y 0,4052;
+%         LBP (16, 2) 0,397 frente a 0,3869 y 0,3805); src/features.py (glcm_features, lbp_features)
+
 \subsection{Manchas}
-\pendiente{Regiones candidatas: unión de tonos anómalos, apertura 3$\times$3, área mínima 10 px. Descriptores de región: número, área, solidez, excentricidad, circularidad. No son «dónde mira» el clasificador. Mediana de la fracción de hoja en regiones (train): tizón tardío 0,211 \ldots{} araña roja 0,001, sanas 0,001 (\nolinkurl{reports/memoria/manchas.json}).}
+
+Las \textbf{regiones candidatas} son los píxeles amarillos, marrones u oscuros de la hoja
+(\cref{sec:color}). Se limpian con una apertura de $3\times3$ (Tema~3) y se descartan
+las componentes conexas de menos de 10 píxeles. De ellas se extraen siete descriptores de región
+del Tema~6:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item el número de regiones
+\item su área total, media y máxima, como fracción de la hoja para no depender del tamaño de la
+  foto
+\item su solidez media (área entre área de la envolvente convexa)
+\item su excentricidad media, la de la elipse con los mismos momentos de segundo orden
+\item su circularidad media, $4\pi A/P^2$.
+\end{itemize*}
+La \cref{fig:manchas} muestra el caso típico de seis enfermedades. Las regiones capturan bien la
+necrosis y las manchas marrones: la mediana de hoja cubierta es 0,211 en el tizón tardío y 0,077
+en el temprano. Apenas capturan la clorosis suave o el daño de la araña roja, con valores de
+0,001 a 0,004, del orden de las hojas sanas (0,001). Son evidencia visual de tono anómalo, no
+«dónde mira» el clasificador, que solo recibe estos siete números.
+% fuente: reports/memoria/manchas.json (medianas en train: late_blight 0,2111; early_blight 0,0774;
+%         leaf_mold 0,0039; spider_mites 0,0009; healthy 0,0007; casos centrales de la figura)
 % fuente: reports/memoria/manchas.json (casos centrales por enfermedad)
 \begin{figure}[H]\centering
   \includegraphics[width=\linewidth]{manchas_ejemplos}
-  \caption{Regiones candidatas (magenta) en el caso típico de seis enfermedades de train, de más a menos área en regiones: tizón tardío, tizón temprano, septoriosis, moho foliar, TYLCV y araña roja.}\label{fig:manchas}
+  \caption{Regiones candidatas (magenta) en el caso típico (mediana de área en regiones) de seis
+  enfermedades de \emph{train}: tizón tardío, tizón temprano, septoriosis, moho foliar, TYLCV y
+  araña roja. En las tres últimas, casi no aparecen.}\label{fig:manchas}
 \end{figure}
+
 \subsection{Calidad y nitidez}
-\pendiente{Tres medidas de calidad (solo para la regla de no concluyente) y varianza del laplaciano como diagnóstico.}
+
+Las tres medidas de \textbf{calidad} (fracción de la imagen que ocupa la máscara, fracción del
+borde que toca y solidez de su mayor región) no describen la hoja, sino lo bien que la máscara
+encuadra una sola hoja. Solo deciden si se responde (\cref{sec:no-concluyente}).
+
+La \textbf{nitidez} es la varianza del laplaciano del gris dentro de la hoja, una medida clásica
+de enfoque \citep{pechpacheco2000diatom}, construida con el operador de segunda derivada del
+Tema~4 y la práctica~3. Tampoco se le da al clasificador: se calcula para vigilar si la forma de
+fotografiar distingue las clases por sí sola. Y la distingue: en \emph{train}, la mediana de las
+sanas es \num{20112} y la de las enfermedades va de 952 a \num{9311} (\cref{sec:p3}).
+% fuente: reports/features/features_train.md (medianas de nitidez por enfermedad; AUC 0,014);
+%         src/features.py (sharpness_feature: máscara erosionada 2 px)
 
 \section{Clasificación}\label{sec:clasificacion}
-\pendiente{Pipeline \texttt{StandardScaler}+clasificador; 5 modelos (kNN, SVM lineal y RBF, árbol, Random Forest) $\times$ 8 grupos de características; validación cruzada agrupada por hoja; elección con val y desempate ($<0{,}005$) a favor del modelo más simple. Variantes A, B y C, y por qué se conserva B.}
+
+\paragraph{Modelos.} Cada modelo es una tubería de dos pasos:
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item una \textbf{estandarización}, $z_i=(x_i-\mu_i)/\sigma_i$, con media y desviación de
+  \emph{train}
+\item un clasificador.
+\end{itemize*}
+Estandarizar es necesario porque las escalas son muy distintas (fracciones de 0 a 1, $a^*$ en
+decenas) y kNN y la SVM dependen de distancias. En la validación cruzada se ajusta en cada pliegue
+de entrenamiento, para no filtrar información del de evaluación. Se comparan cinco clasificadores
+del Tema~7, con rejillas pequeñas (kNN y SVM también aparecen en la práctica~6):
+\begin{itemize*}[label={},itemjoin={;\ }]
+\item kNN ($k\in\{3,5,7\}$)
+\item SVM lineal \citep{cortes1995support} ($C\in\{0{,}1;1;10\}$)
+\item SVM con núcleo RBF
+\item árbol de decisión (profundidad 3--7)
+\item \emph{random forest} (100 o 200 árboles).
+\end{itemize*}
+Todos se prueban con cinco grupos de características (color, textura, manchas, color + manchas y
+las 72 combinadas) y con los controles del sesgo de nitidez (\cref{sec:p3}).
+% fuente: src/training.py (get_models_and_grids, FEATURE_GROUPS, Pipeline StandardScaler)
+
+\paragraph{Elección.} Los hiperparámetros se eligen por validación cruzada de cinco pliegues
+agrupada por hoja, maximizando la \ba. El grupo y el modelo se eligen con \emph{val} con una regla
+fijada antes de mirar los resultados: gana la mayor BA y, si otro candidato queda a menos de
+0,005, el modelo más simple. Salió \textbf{A}: las 72 características con SVM lineal (BA de
+\emph{val} 0,959). La textura sola con el mismo SVM empataba (0,959) y perdió solo por el
+desempate alfabético entre grupos. Ese empate ya era una señal: la textura sola rendía igual que
+todo junto.
+% fuente: experiments/classification/exp2/summary.md (val BA combinadas+svm_lineal 0,9595;
+%         textura+svm_lineal 0,9595); docs/DECISIONS.md D025, D026, D030
+
+\paragraph{Por qué la solución es B.} Al analizar las características se vio que la nitidez
+separaba las clases casi tan bien como la textura (\cref{sec:p3}). Antes de las pruebas externas
+se fijaron entonces variantes alternativas, y la que se conserva es
+\textbf{B}: color + manchas, 50 características, con SVM lineal ($C=1$; BA de \emph{val} 0,946).%
+\footnote{También se fijó C: color + manchas sin la dispersión de $L^*$ ni la de $V$, con SVM RBF
+(BA de \emph{val} 0,953), y su versión lineal, para comprobar si esas dos medidas eran huella de
+la captura. C no se evaluó en el test interno; en PlantDoc no se distinguió de A ni de B
+(\cref{sec:p4}).}
+B se eligió por principio, no por un resultado externo: no usa la textura ni ninguna medida que
+dependa directamente de la nitidez, y sus coeficientes lineales se pueden explicar. El coste es
+una BA interna algo menor (\cref{sec:p2}).
+% fuente: experiments/classification/exp2/cv_parameters.json (color_manchas svm_lineal C = 1);
+%         summary.md (val 0,9459; C: 0,9527); docs/DECISIONS.md D030, D036
+
+\paragraph{La SVM lineal y sus contribuciones.} La SVM busca el hiperplano $\mathbf{w}^\top
+\mathbf{z}+b=0$ que separa las clases con el mayor margen. $C$ controla cuánto se toleran los
+puntos mal clasificados. La puntuación $f(\mathbf{z})=\mathbf{w}^\top\mathbf{z}+b$ es proporcional
+a la distancia al hiperplano: su signo decide la clase y su tamaño, la seguridad. No es una
+probabilidad, porque no está calibrada. Al ser lineal, la puntuación se descompone exactamente en
+contribuciones,
+\begin{equation*}
+f(\mathbf{z})-b=\sum_i w_i z_i ,
+\end{equation*}
+y cada término $w_iz_i$ dice cuánto empuja la característica $i$ hacia \clase{diseased} si es
+positivo, o hacia \clase{healthy} si es negativo. Es lo que muestra la herramienta de predicción
+(\cref{cap:implementacion}) y lo que permite analizar los fallos externos.
 
 \section{Regla de «no concluyente»}\label{sec:no-concluyente}
-\pendiente{Máscara vacía o alguna medida de calidad fuera de [p0,5; p99,5] de train+val. Tabla con los tres rangos. Marca el 2,3\,\% de PlantVillage.}
+
+Un clasificador siempre responde. Si la imagen no se parece a las de entrenamiento (varias hojas,
+una hoja que llena el encuadre, una máscara rota), su respuesta no significa nada. La regla de
+«no concluyente» comprueba que la máscara se parece a las de PlantVillage: se abstiene si está
+vacía o si alguna de sus tres medidas de calidad cae fuera del intervalo entre los percentiles
+0,5 y 99,5 de \emph{train} y \emph{val} (\cref{tab:no-concluyente}). En PlantVillage marca el
+2,3\,\% de las imágenes. Los rangos se fijaron antes de procesar PlantDoc y no se tocaron
+después.
+% fuente: configs/external.json (inconclusive.ranges; reference_flag_rate_pct: any 2,29 %,
+%         n = 1702); docs/DECISIONS.md D031, D035
+
+% fuente: configs/external.json (inconclusive.ranges y reference_flag_rate_pct)
+\begin{table}[H]\centering\small
+\caption{Rangos de la regla de «no concluyente» (percentiles 0,5 y 99,5 de \emph{train} + \emph{val}, \num{1702} imágenes) y fracción de PlantVillage que marca cada uno.}\label{tab:no-concluyente}
+\begin{tabular}{@{}lcS[table-format=1.1]@{}}\toprule
+Medida de la máscara & Rango aceptado & {Marca en PlantVillage (\%)} \\\midrule
+Fracción de la imagen ocupada & $[0{,}180;\ 0{,}616]$ & 1.1 \\
+Fracción del borde que toca & $[0;\ 0{,}213]$ & 0.5 \\
+Solidez & $[0{,}593;\ 0{,}961]$ & 1.1 \\\midrule
+Cualquiera, o máscara vacía & & 2.3 \\\bottomrule
+\end{tabular}
+\end{table}
+
+Los percentiles son amplios a propósito: con los percentiles 1 y 99 de \emph{train}, la revisión
+visual mostró que solo se marcaban hojas enfermas cuya forma irregular es el propio síntoma. Por
+eso la regla no se aplica a las métricas internas de PlantVillage, sino a la herramienta y a las
+pruebas externas. Es un detector de condiciones de captura, no de enfermedad: dice cuándo el
+sistema sale de las condiciones de la \cref{tab:condiciones}.
+% fuente: docs/DECISIONS.md D021 (reglas p1/p99 de train solo marcaban enfermas); D031
