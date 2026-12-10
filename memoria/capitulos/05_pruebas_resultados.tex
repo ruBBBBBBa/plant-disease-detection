@@ -131,7 +131,8 @@ candidatas.}\label{fig:errores}\end{figure}
 %         glcm_contrast 0,013)
 Las fotos de hojas sanas de PlantVillage son mucho más nítidas que las de enfermas
 (\cref{fig:nitidez}a): la nitidez sola separa las clases en \emph{train} con un AUC de 0,014, y el
-contraste de la GLCM, con 0,013. Para medir cuánto de la \ba{} se debe a eso, se fijaron dos
+contraste de la GLCM, con 0,013 (por debajo de 0,5 porque las sanas tienen valores más altos; con el
+signo cambiado, 0,986 y 0,987: una separación casi perfecta). Para medir cuánto de la \ba{} se debe a eso, se fijaron dos
 controles con el mismo SVM lineal (\cref{fig:nitidez}b):
 \begin{itemize*}[label={},itemjoin={;\ }]
 \item \textbf{solo nitidez}, una única característica, obtiene 0,946: lo mismo que el color y
@@ -217,6 +218,7 @@ separar. Ilustra bien por qué no se puede suponer que amarillo sea enfermo.
   \texttt{b\_mean} & $+1{,}73$ \\\bottomrule
   \end{tabular}
   \end{minipage}
+  \addtocounter{figure}{-1}% \captionof{table} de arriba hace que la figura cuente dos veces
   \caption{Folíolo sano de una foto propia (fondo gris oscuro) que B clasifica como enfermo
   (puntuación $+5{,}02$).}\label{fig:own}
 \end{figure}
@@ -262,7 +264,7 @@ Conjunto & $n$ (sanas) & Cobertura & BA todas / concl. & Recall sanas (concl.) \
 PlantVillage, test & 296 (148) & ---$^{a}$ & 0,939 & 0,939 \\
 PlantDoc & 743 (63) & 22,6\,\% & 0,115 / 0,508 & 0,062 (1 de 16) \\
 Taiwán & 622 (106) & 36,0\,\% & 0,151 / 0,414 & 0,115 (3 de 26) \\
-Fotos propias, ROI & 97 (97) & 98,9\,\% & ---$^{b}$ & 0,021 (2 de 95) \\\bottomrule
+Fotos propias, ROI & 97 (97) & 97,9\,\% & ---$^{b}$ & 0,021 (2 de 95) \\\bottomrule
 \end{tabular}
 \par\smallskip{\footnotesize $^{a}$ La regla no se aplica dentro de PlantVillage. $^{b}$ Sin enfermas, la \ba{} no está definida.}
 \end{table}

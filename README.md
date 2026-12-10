@@ -1,6 +1,6 @@
 # Detección de hojas de tomate sanas y enfermas con visión por computador clásica
 
-Proyecto individual de *Introducción a la Visión por Computador* (Universidad de Deusto).
+Proyecto individual de *Fundamentos de la Visión por Computador* (Universidad de Deusto).
 
 Dada una foto de una hoja de tomate, el sistema dice si parece **sana** (`healthy`) o **con
 síntomas de enfermedad** (`diseased`), o responde **«no concluyente»** si la imagen no se parece

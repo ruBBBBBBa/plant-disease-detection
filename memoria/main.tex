@@ -1,5 +1,5 @@
 % =====================================================================
-%  Memoria del proyecto — Introducción a la Visión por Computador
+%  Memoria del proyecto — Fundamentos de la Visión por Computador
 %  Compilar:  latexmk -pdf main.tex      (o pdfLaTeX + BibTeX en Overleaf)
 % =====================================================================
 \documentclass[a4paper,11pt,oneside,parskip=half,headings=standardclasses,
@@ -13,6 +13,7 @@
 \addto\captionsspanish{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}
 \usepackage{lmodern}
 \usepackage{microtype}
+\DisableLigatures[-]{encoding=T1,family=tt*} % «--help» con dos guiones, no «–»
 \usepackage{csquotes}
 
 % --- Página ----------------------------------------------------------
@@ -51,7 +52,7 @@
   keywordstyle=\color{verdehoja}\bfseries,commentstyle=\color{gray}\itshape,
   stringstyle=\color{ambar},numbers=left,numberstyle=\tiny\color{gray},
   frame=single,rulecolor=\color{gray!40},backgroundcolor=\color{grisfondo},
-  breaklines=true,showstringspaces=false,columns=fullflexible,
+  breaklines=true,showstringspaces=false,columns=fullflexible,upquote=true,
   literate={á}{{\'a}}1{é}{{\'e}}1{í}{{\'i}}1{ó}{{\'o}}1{ú}{{\'u}}1{ñ}{{\~n}}1
            {Á}{{\'A}}1{É}{{\'E}}1{Í}{{\'I}}1{Ó}{{\'O}}1{Ú}{{\'U}}1{«}{{\guillemotleft}}1
            {»}{{\guillemotright}}1{·}{{$\cdot$}}1{≥}{{$\geq$}}1{≤}{{$\leq$}}1{−}{{-}}1
@@ -90,7 +91,7 @@
 % --- Datos de portada ------------------------------------------------
 \newcommand{\titulo}{Detección de hojas de tomate sanas y enfermas\\ con visión por computador clásica}
 \newcommand{\autor}{Rubén García Saiz}
-\newcommand{\asignatura}{Introducción a la Visión por Computador}
+\newcommand{\asignatura}{Fundamentos de la Visión por Computador}
 \newcommand{\profesor}{Dr.\ Alberto Tellaeche Iglesias}
 \newcommand{\grado}{\begin{tabular}[t]{@{}l@{}}Doble Grado en Ciencia de Datos e Inteligencia Artificial\\+ Ingeniería Informática\end{tabular}}
 \newcommand{\fecha}{Diciembre de 2026}
