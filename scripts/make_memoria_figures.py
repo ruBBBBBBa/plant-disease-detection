@@ -241,6 +241,14 @@ def task_paso_a_paso(args: argparse.Namespace, prov: dict) -> None:
     )
     spots = ft.spot_mask(image, ft.prepare_mask(image, mask, fc["mask_variant"]), fc)
     feats = ft.extract_features(image, mask, fc)
+    ext = read_json("configs/external.json")  # rangos de «no concluyente» y variante B
+    variant = ext["variants"]["B"]
+    pred = inf.predict_variant(
+        {"features": feats},
+        inf.load_pipeline(variant),
+        variant["group"],
+        ext["inconclusive"]["ranges"],
+    )
     palette = np.array([hex_to_bgr(ROLE_COLORS[r]) for r in roles], np.uint8)
     lost = (mask > 0) & (green == 0)
     save_jpg("paso_original.jpg", image)
@@ -265,6 +273,7 @@ def task_paso_a_paso(args: argparse.Namespace, prov: dict) -> None:
                 "image_id": EXAMPLE_ID,
                 "image_path": row["image_path"],
                 "split": row["split"],
+                "in_subset": bool(row["in_subset"]),
                 "disease_name": row["disease_name"],
             },
             "kmeans": {
@@ -277,6 +286,12 @@ def task_paso_a_paso(args: argparse.Namespace, prov: dict) -> None:
             "spot_count": int(feats["spot_count"]),
             "spot_area_frac": feats["spot_area_frac"],
             "frac_hoja_perdida_umbral_verde": lost_fraction(mask, green),
+            "calidad": {c: feats[c] for c in ex.QUALITY_COLUMNS},
+            "rangos_no_concluyente": ext["inconclusive"]["ranges"],
+            "prediccion_B": {
+                k: pred[k] for k in ("inconclusive", "prediction", "score", "intercept")
+            }
+            | {"top_contribuciones": pred["top_contributions"]},
             "definiciones": {
                 "frac_hoja_perdida_umbral_verde": "píxeles de la máscara K-means + postprocesado "
                 "que no están en la del umbral HSV de verde + postprocesado, sobre los primeros",
