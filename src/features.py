@@ -112,7 +112,7 @@ def tone_masks(image_bgr: np.ndarray, mask: np.ndarray, tones: dict) -> dict[str
 def color_features(image_bgr: np.ndarray, mask: np.ndarray, cfg: dict) -> dict[str, float]:
     """Color dentro de la hoja: estadísticas HSV y Lab, histogramas gruesos y tonos anómalos.
 
-    Técnica: espacios de color e histogramas (Tema 2) y descriptores de color (Tema 4).
+    Técnica: espacios de color e histogramas (Tema 2).
     - H es un ángulo: se usa la **media circular** (grados) y la **varianza circular** (0–1),
       porque una media aritmética de 179 y 1 daría 90 en vez de ~0.
     - S, V en 0–1; L* en 0–100; a* (verde − / rojo +) y b* (azul − / amarillo +) con signo.
@@ -161,7 +161,7 @@ def color_features(image_bgr: np.ndarray, mask: np.ndarray, cfg: dict) -> dict[s
 
 
 def glcm_features(gray: np.ndarray, mask: np.ndarray, levels: int, distance: int) -> dict:
-    """GLCM solo con pares de píxeles de la hoja (Tema 4).
+    """GLCM solo con pares de píxeles de la hoja (fuera del temario; textura, Tema 6).
 
     **Exclusión del fondo:** el gris de la hoja se cuantiza a los niveles 1..``levels`` y el fondo
     queda en el nivel 0, reservado. Se calcula la GLCM con ``levels + 1`` niveles y se **eliminan
@@ -184,7 +184,7 @@ def glcm_features(gray: np.ndarray, mask: np.ndarray, levels: int, distance: int
 
 
 def lbp_features(gray: np.ndarray, mask: np.ndarray, points: int, radius: int) -> dict:
-    """Histograma LBP uniforme solo sobre la hoja (Tema 4).
+    """Histograma LBP uniforme solo sobre la hoja (Tema 7).
 
     LBP compara cada píxel con ``points`` vecinos en un círculo de radio ``radius``; con
     ``method="uniform"`` los patrones uniformes (bordes, esquinas, zonas planas) tienen su propio
